@@ -538,7 +538,7 @@
         <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-soft);">
           <strong style="font-size: 0.92rem; color: #93c5fd;">13. មគ្គុទ្ទេសក៍ប្រើប្រាស់ និងការព្រមាន (Help & Tutorial)</strong>
           <div class="faq-item">
-            <strong>ជំហានប្រើប្រាស់ប្រចាំថ្ងៃ៖</strong> (១) ជ្រើសវីដេអូ និងបំបែក Chunk 30s → (២) Paste អត្ថបទដើម បំបែកប្រយោគ និងកែអត្ថបទខ្មែរ → (៣) សាកល្បងសំឡេង ឬកែ Subtitle → (៤) ទាញយក `.SRT`, `.VTT`, `.TXT` ឬ `.JSON`។
+            <strong>ជំហានប្រើប្រាស់ប្រចាំថ្ងៃ៖</strong> (១) ជ្រើសវីដេអូ និងបំបែក Chunk 30s → (២) ប្រើ Auto Transcript (Mic) ឬ Paste អត្ថបទដើម បំបែកប្រយោគ និងកែអត្ថបទខ្មែរ → (៣) សាកល្បងសំឡេង ឬកែ Subtitle → (៤) ទាញយក `.SRT`, `.VTT`, `.TXT` ឬ `.JSON`។
           </div>
           <div class="faq-item">
             <strong>ការព្រមាន & ដែនកំណត់៖</strong> វីដេអូធំ/វែងខ្លាំងលើ Mobile Chrome អាចប្រើ RAM ច្រើន និងយឺត។ គួរប្រើ Chunks ខ្លី ទុក Storage ទំនេរ កុំបិទ Tab ពេលកំពុងដំណើរការ និងចងចាំថា Voice ខ្មែរអាស្រ័យលើ TTS Engine របស់ឧបករណ៍។
@@ -1148,6 +1148,18 @@
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recInstance = null;
 
+    function mapLangToSpeechLocale(code) {
+      const map = {
+        en: "en-US",
+        zh: "zh-CN",
+        ko: "ko-KR",
+        ja: "ja-JP",
+        th: "th-TH",
+        vi: "vi-VN"
+      };
+      return map[code] || "km-KH";
+    }
+
     if (autoMicBtn && stopMicBtn) {
       autoMicBtn.addEventListener("click", () => {
         if (!SpeechRec) {
@@ -1155,8 +1167,9 @@
           return;
         }
         try {
+          const locale = mapLangToSpeechLocale(sourceLangEl.value);
           recInstance = new SpeechRec();
-          recInstance.lang = sourceLangEl.value === "en" ? "en-US" : "km-KH";
+          recInstance.lang = locale;
           recInstance.interimResults = true;
           recInstance.continuous = true;
           recInstance.onresult = (ev) => {
@@ -1171,10 +1184,10 @@
             }
           };
           recInstance.onerror = () => {
-            transStatusEl.textContent = "ស្ថានភាព៖ មិនអាចស្តាប់សំឡេងបាន (ពិនិត្យ Microphone Permission ឬភាសាដែល Browser គាំទ្រ)។";
+            transStatusEl.textContent = `ស្ថានភាព៖ មិនអាចស្តាប់សំឡេងបាន (ពិនិត្យ Microphone Permission ឬការគាំទ្រភាសា ${locale})។`;
           };
           recInstance.start();
-          transStatusEl.textContent = "ស្ថានភាព៖ កំពុងស្តាប់សំឡេងដើម្បីធ្វើ Auto Transcript...";
+          transStatusEl.textContent = `ស្ថានភាព៖ កំពុងស្តាប់សំឡេង (${locale}) ដើម្បីសរសេរ Transcript Auto...`;
         } catch (e) {
           transStatusEl.textContent = "ស្ថានភាព៖ មានបញ្ហាក្នុងការចាប់ផ្តើម Microphone។";
         }
