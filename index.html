@@ -112,12 +112,17 @@
       font-size: 0.94rem;
     }
 
-    .upload-box {
+    .upload-box, .sub-box {
       margin-top: 12px;
       padding: 14px;
       border: 1px dashed rgba(139, 92, 246, 0.6);
       border-radius: 12px;
       background: rgba(5, 7, 14, 0.45);
+    }
+
+    .sub-box {
+      border-style: solid;
+      border-color: var(--border-soft);
     }
 
     .btn {
@@ -199,6 +204,32 @@
       font-size: 0.85rem;
       color: #cbd5e1;
     }
+
+    select, textarea {
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #0b132b;
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .line-card {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(5, 7, 14, 0.55);
+      border: 1px solid var(--border-soft);
+    }
+
+    .line-orig {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
   </style>
 </head>
 <body>
@@ -224,7 +255,7 @@
           <label for="chunkSeconds" style="display: block; margin-top: 10px; font-size: 0.85rem; color: #cbd5e1;">
             រយៈពេលបំបែក Chunk (វិនាទី — ណែនាំ 30s ដើម្បីការពារ RAM លើទូរស័ព្ទ)
           </label>
-          <select id="chunkSeconds" style="margin-top: 4px; padding: 8px; border-radius: 8px; background: #0b132b; color: #fff; border: 1px solid var(--border-soft);">
+          <select id="chunkSeconds">
             <option value="15">15 វិនាទី (ស្រាលបំផុត)</option>
             <option value="30" selected>30 វិនាទី (ណែនាំ)</option>
             <option value="60">60 វិនាទី (សម្រាប់វីដេអូមធ្យម)</option>
@@ -252,6 +283,35 @@
         <div class="warning-box">
           ⚠️ ការព្រមាន៖ វីដេអូធំ ឬវែងខ្លាំងលើ Chrome ទូរស័ព្ទអាចប្រើ RAM ច្រើន និងយឺត។ គួរប្រើ Chunks ខ្លី រក្សា Storage ទូរស័ព្ទឱ្យទំនេរ និងកុំបិទ Tab ពេលកំពុងដំណើរការ។
         </div>
+      </div>
+
+      <div class="sub-box" id="translationSection">
+        <h3 style="font-size: 1rem; color: #93c5fd; margin-bottom: 8px;">ភាសាដើម និងការកែសម្រួលអត្ថបទខ្មែរ</h3>
+
+        <label for="sourceLang" style="font-size: 0.85rem; color: #cbd5e1;">
+          ជ្រើសរើស ឬរកឃើញភាសាដើម → ភាសាខ្មែរ (Khmer)
+        </label>
+        <select id="sourceLang">
+          <option value="auto" selected>ស្វ័យប្រវត្តិ (Auto Detect)</option>
+          <option value="en">អង់គ្លេស (English)</option>
+          <option value="zh">ចិន (Chinese)</option>
+          <option value="ko">កូរ៉េ (Korean)</option>
+          <option value="ja">ជប៉ុន (Japanese)</option>
+          <option value="th">ថៃ (Thai)</option>
+          <option value="vi">វៀតណាម (Vietnamese)</option>
+          <option value="other">ភាសាផ្សេងទៀត (Other Supported Languages)</option>
+        </select>
+
+        <label for="rawTranscript" style="display: block; margin-top: 10px; font-size: 0.85rem; color: #cbd5e1;">
+          អត្ថបទដើម ឬ Transcript (វាយ ឬ Paste អត្ថបទតាមប្រយោគដើម្បីរៀបចំការបកប្រែខ្មែរ)
+        </label>
+        <textarea id="rawTranscript" rows="4" placeholder="ឧទាហរណ៍៖ Hello Oscar! Welcome to our studio. Let's start the mission today."></textarea>
+
+        <button class="btn" id="buildLinesBtn" type="button">បំបែកជាប្រយោគ & ត្រៀមអត្ថបទខ្មែរ</button>
+        <button class="btn btn-secondary" id="saveLinesBtn" type="button">រក្សាទុកអត្ថបទខ្មែរ</button>
+        <p id="transStatus" style="margin-top: 8px; font-size: 0.84rem; color: #cbd5e1;">ស្ថានភាព៖ ត្រៀមរួចរាល់ (មិនទាន់បានកែសម្រួលប្រយោគ)</p>
+
+        <div id="linesContainer"></div>
       </div>
     </section>
   </main>
@@ -289,8 +349,16 @@
     const progressText = document.getElementById("progressText");
     const chunkList = document.getElementById("chunkList");
 
+    const sourceLangEl = document.getElementById("sourceLang");
+    const rawTranscriptEl = document.getElementById("rawTranscript");
+    const buildLinesBtn = document.getElementById("buildLinesBtn");
+    const saveLinesBtn = document.getElementById("saveLinesBtn");
+    const transStatusEl = document.getElementById("transStatus");
+    const linesContainerEl = document.getElementById("linesContainer");
+
     let currentObjectUrl = null;
     let totalDurationSec = 0;
+    let sentenceItems = [];
 
     pages.forEach((p, idx) => {
       const btn = document.createElement("button");
@@ -393,7 +461,71 @@
       progressBar.style.width = "0%";
       progressText.textContent = "ស្ថានភាព៖ បានសម្អាតវីដេអូ";
     });
+
+    function renderLines() {
+      linesContainerEl.innerHTML = "";
+      sentenceItems.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "line-card";
+        div.innerHTML = `
+          <div class="line-orig">ប្រយោគទី ${idx + 1} (${sourceLangEl.value}): ${item.orig}</div>
+          <label style="font-size: 0.82rem; color: #c4b5fd;">អត្ថបទបកប្រែភាសាខ្មែរ (កែសម្រួលបាន):</label>
+          <textarea rows="2" data-idx="${idx}" class="kh-edit-box">${item.kh}</textarea>
+        `;
+        linesContainerEl.appendChild(div);
+      });
+
+      document.querySelectorAll(".kh-edit-box").forEach((box) => {
+        box.addEventListener("input", (e) => {
+          const i = parseInt(e.target.getAttribute("data-idx"), 10);
+          if (sentenceItems[i]) {
+            sentenceItems[i].kh = e.target.value;
+          }
+        });
+      });
+    }
+
+    buildLinesBtn.addEventListener("click", () => {
+      const text = (rawTranscriptEl.value || "").trim();
+      if (!text) {
+        transStatusEl.textContent = "ស្ថានភាព៖ សូមបញ្ចូល ឬ Paste អត្ថបទដើមជាមុនសិន";
+        return;
+      }
+      const parts = text
+        .split(/(?<=[.!?។！？\n])\s+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      sentenceItems = parts.map((orig) => ({
+        orig,
+        kh: ""
+      }));
+      renderLines();
+      transStatusEl.textContent = `ស្ថានភាព៖ បានបំបែក ${sentenceItems.length} ប្រយោគ (ភាសាដើម៖ ${sourceLangEl.value})។ សូមវាយ/កែអត្ថបទខ្មែរខាងក្រោម។`;
+    });
+
+    saveLinesBtn.addEventListener("click", () => {
+      try {
+        localStorage.setItem("oscar_kh_translations", JSON.stringify({
+          lang: sourceLangEl.value,
+          items: sentenceItems,
+          savedAt: new Date().toISOString()
+        }));
+        transStatusEl.textContent = `ស្ថានភាព៖ បានរក្សាទុក ${sentenceItems.length} ប្រយោគក្នុង Browser រួចរាល់។`;
+      } catch (e) {
+        transStatusEl.textContent = "ស្ថានភាព៖ មិនអាចរក្សាទុកក្នុង Browser បានទេ (ពិនិត្យ Storage)។";
+      }
+    });
+
+    try {
+      const saved = JSON.parse(localStorage.getItem("oscar_kh_translations") || "null");
+      if (saved && Array.isArray(saved.items) && saved.items.length > 0) {
+        sourceLangEl.value = saved.lang || "auto";
+        sentenceItems = saved.items;
+        renderLines();
+        transStatusEl.textContent = `ស្ថានភាព៖ បានផ្ទុក ${sentenceItems.length} ប្រយោគដែលបានរក្សាទុកពីមុន។`;
+      }
+    } catch (e) {}
   </script>
 </body>
-          </html>
-          
+</html>
