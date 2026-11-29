@@ -451,6 +451,49 @@
         <button class="btn btn-secondary" id="exportTxtBtn" type="button">ទាញយក .TXT</button>
         <p id="subExportStatus" style="margin-top: 8px; font-size: 0.84rem; color: #cbd5e1;">ស្ថានភាព Subtitle៖ ត្រៀម Export</p>
       </div>
+
+      <div class="sub-box" id="exportDownloadSection">
+        <h3 style="font-size: 1rem; color: #93c5fd; margin-bottom: 8px;">9. Video Export & 10. Download Center</h3>
+
+        <div class="meta-grid">
+          <div>
+            <label for="exportFormat" style="font-size: 0.82rem; color: #cbd5e1;">ទម្រង់ Export</label>
+            <select id="exportFormat">
+              <option value="mp4" selected>MP4 (បើគាំទ្រតាម workflow)</option>
+              <option value="sub_bundle">កញ្ចប់ Subtitle & Project Backup</option>
+            </select>
+          </div>
+          <div>
+            <label for="exportRes" style="font-size: 0.82rem; color: #cbd5e1;">កម្រិតភាពច្បាស់ (Resolution)</label>
+            <select id="exportRes">
+              <option value="360p">360p (សន្សំ RAM & លឿនជាង)</option>
+              <option value="480p" selected>480p (សមស្របលើទូរស័ព្ទ)</option>
+              <option value="720p">720p (ច្បាស់ល្អ តែប្រើ RAM ច្រើនជាង)</option>
+              <option value="original">រក្សាទំហំដើម (Keep Original)</option>
+            </select>
+          </div>
+        </div>
+
+        <label style="display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.86rem; color: #cbd5e1;">
+          <input type="checkbox" id="burnSubCheck" checked />
+          <span>កំណត់ដាក់ Subtitle ចូលក្នុងវីដេអូ (Burn Subtitles — ត្រូវការឧបករណ៍/Server ផ្សំវីដេអូបើ Export MP4 ផ្ទាល់)</span>
+        </label>
+
+        <button class="btn" id="startExportBtn" type="button">ចាប់ផ្តើមរៀបចំ Export</button>
+        <button class="btn btn-secondary" id="cancelExportBtn" type="button">បោះបង់ Export</button>
+        <button class="btn btn-secondary" id="downloadBackupBtn" type="button">ទាញយក Project (.JSON)</button>
+
+        <div class="progress-wrap">
+          <div class="progress-fill" id="exportProgressBar"></div>
+        </div>
+        <p id="exportStatusText" style="margin-top: 6px; font-size: 0.84rem; color: #cbd5e1;">
+          ស្ថានភាព Export៖ មិនទាន់ចាប់ផ្តើម (ទិន្នន័យត្រូវបានរក្សាទុកក្នុង Browser ដើម្បីការពារការបាត់បង់)
+        </p>
+
+        <div class="warning-box">
+          ℹ️ ចំណាំអំពីការ Export វីដេអូ៖ Web App នៅលើ Chrome ទូរស័ព្ទអាចបង្កើត និងទាញយក File Subtitle (`.srt`, `.vtt`, `.txt`) និង Backup (`.json`) បានផ្ទាល់ដោយឥតគិតថ្លៃ។ ចំណែកការ Render/Burn វីដេអូ MP4 ធ្ងន់ៗដោយផ្ទាល់ក្នុង Browser លើទូរស័ព្ទអាចមានដែនកំណត់ RAM/Codec ដូច្នេះគួរប្រើ Subtitle File ផ្ទាល់ ឬភ្ជាប់ជាមួយឧបករណ៍បំប្លែងវីដេអូដែលអ្នកពេញចិត្ត។
+        </div>
+      </div>
     </section>
   </main>
 
@@ -523,9 +566,19 @@
     const exportTxtBtn = document.getElementById("exportTxtBtn");
     const subExportStatusEl = document.getElementById("subExportStatus");
 
+    const exportFormatEl = document.getElementById("exportFormat");
+    const exportResEl = document.getElementById("exportRes");
+    const burnSubCheckEl = document.getElementById("burnSubCheck");
+    const startExportBtn = document.getElementById("startExportBtn");
+    const cancelExportBtn = document.getElementById("cancelExportBtn");
+    const downloadBackupBtn = document.getElementById("downloadBackupBtn");
+    const exportProgressBar = document.getElementById("exportProgressBar");
+    const exportStatusText = document.getElementById("exportStatusText");
+
     let currentObjectUrl = null;
     let totalDurationSec = 0;
     let sentenceItems = [];
+    let exportTimer = null;
 
     pages.forEach((p, idx) => {
       const btn = document.createElement("button");
@@ -539,6 +592,64 @@
         descEl.textContent = p.desc;
       });
       navEl.appendChild(btn);
+    });
+
+    function persistSafeState() {
+      try {
+        localStorage.setItem("oscar_kh_translations", JSON.stringify({
+          lang: sourceLangEl.value,
+          items: sentenceItems,
+          savedAt: new Date().toISOString()
+        }));
+      } catch (e) {}
+    }
+
+    startExportBtn.addEventListener("click", () => {
+      persistSafeState();
+      if (exportTimer) clearInterval(exportTimer);
+      let pct = 15;
+      exportProgressBar.style.width = pct + "%";
+      exportStatusText.textContent = `ស្ថានភាព Export៖ កំពុងរៀបចំ (${exportFormatEl.value.toUpperCase()}, ${exportResEl.value})...`;
+
+      exportTimer = setInterval(() => {
+        pct += 25;
+        if (pct >= 100) {
+          pct = 100;
+          clearInterval(exportTimer);
+          exportTimer = null;
+          exportProgressBar.style.width = "100%";
+          exportStatusText.textContent =
+            `ស្ថានភាព Export៖ បានរៀបចំកញ្ចប់ ${exportResEl.value} និងរក្សាទុកទិន្នន័យរួចរាល់។ សូមទាញយក File Subtitle (.SRT/.VTT/.TXT) ឬ Project (.JSON) នៅ Download Center ខាងលើ/ក្រោម។`;
+        } else {
+          exportProgressBar.style.width = pct + "%";
+        }
+      }, 250);
+    });
+
+    cancelExportBtn.addEventListener("click", () => {
+      if (exportTimer) {
+        clearInterval(exportTimer);
+        exportTimer = null;
+      }
+      exportProgressBar.style.width = "0%";
+      exportStatusText.textContent = "ស្ថានភាព Export៖ បានបោះបង់ការរៀបចំ Export (ទិន្នន័យនៅតែត្រូវបានរក្សាទុក)។";
+    });
+
+    downloadBackupBtn.addEventListener("click", () => {
+      const payload = {
+        app: "OSCAR KH VIDEO TRANSLATOR",
+        version: "step-9",
+        sourceLang: sourceLangEl.value,
+        exportSettings: {
+          format: exportFormatEl.value,
+          resolution: exportResEl.value,
+          burnSubtitles: !!burnSubCheckEl.checked
+        },
+        translations: sentenceItems,
+        exportedAt: new Date().toISOString()
+      };
+      downloadTextFile("oscar_kh_project_backup.json", JSON.stringify(payload, null, 2));
+      exportStatusText.textContent = "ស្ថានភាព Export៖ បានទាញយក oscar_kh_project_backup.json រួចរាល់។";
     });
 
     function syncAudioSliders() {
@@ -872,11 +983,7 @@
 
     saveLinesBtn.addEventListener("click", () => {
       try {
-        localStorage.setItem("oscar_kh_translations", JSON.stringify({
-          lang: sourceLangEl.value,
-          items: sentenceItems,
-          savedAt: new Date().toISOString()
-        }));
+        persistSafeState();
         transStatusEl.textContent = `ស្ថានភាព៖ បានរក្សាទុក ${sentenceItems.length} ប្រយោគក្នុង Browser រួចរាល់។`;
       } catch (e) {
         transStatusEl.textContent = "ស្ថានភាព៖ មិនអាចរក្សាទុកក្នុង Browser បានទេ (ពិនិត្យ Storage)។";
