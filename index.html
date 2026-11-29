@@ -366,6 +366,8 @@
 
         <button class="btn" id="buildLinesBtn" type="button">បំបែកជាប្រយោគ & ត្រៀមអត្ថបទខ្មែរ</button>
         <button class="btn btn-secondary" id="saveLinesBtn" type="button">រក្សាទុកអត្ថបទខ្មែរ</button>
+        <button class="btn btn-secondary" id="autoMicBtn" type="button">Auto Transcript (Mic)</button>
+        <button class="btn btn-secondary" id="stopMicBtn" type="button">បញ្ឈប់ Mic</button>
         <p id="transStatus" style="margin-top: 8px; font-size: 0.84rem; color: #cbd5e1;">ស្ថានភាព៖ ត្រៀមរួចរាល់ (មិនទាន់បានកែសម្រួលប្រយោគ)</p>
 
         <div id="linesContainer"></div>
@@ -779,7 +781,7 @@
     downloadBackupBtn.addEventListener("click", () => {
       const payload = {
         app: "OSCAR KH VIDEO TRANSLATOR",
-        version: "complete-13-pages",
+        version: "complete-13-pages-auto-mic",
         sourceLang: sourceLangEl.value,
         exportSettings: {
           format: exportFormatEl.value,
@@ -1140,6 +1142,52 @@
         transStatusEl.textContent = "ស្ថានភាព៖ មិនអាចរក្សាទុកក្នុង Browser បានទេ (ពិនិត្យ Storage)។";
       }
     });
+
+    const autoMicBtn = document.getElementById("autoMicBtn");
+    const stopMicBtn = document.getElementById("stopMicBtn");
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recInstance = null;
+
+    if (autoMicBtn && stopMicBtn) {
+      autoMicBtn.addEventListener("click", () => {
+        if (!SpeechRec) {
+          transStatusEl.textContent = "ស្ថានភាព៖ Browser នេះមិនគាំទ្រ Auto Transcript តាម Mic ទេ (អាច Paste អត្ថបទផ្ទាល់)។";
+          return;
+        }
+        try {
+          recInstance = new SpeechRec();
+          recInstance.lang = sourceLangEl.value === "en" ? "en-US" : "km-KH";
+          recInstance.interimResults = true;
+          recInstance.continuous = true;
+          recInstance.onresult = (ev) => {
+            let finalTxt = "";
+            for (let i = ev.resultIndex; i < ev.results.length; i++) {
+              if (ev.results[i].isFinal) {
+                finalTxt += ev.results[i][0].transcript + " ";
+              }
+            }
+            if (finalTxt.trim()) {
+              rawTranscriptEl.value = (rawTranscriptEl.value + " " + finalTxt).trim();
+            }
+          };
+          recInstance.onerror = () => {
+            transStatusEl.textContent = "ស្ថានភាព៖ មិនអាចស្តាប់សំឡេងបាន (ពិនិត្យ Microphone Permission ឬភាសាដែល Browser គាំទ្រ)។";
+          };
+          recInstance.start();
+          transStatusEl.textContent = "ស្ថានភាព៖ កំពុងស្តាប់សំឡេងដើម្បីធ្វើ Auto Transcript...";
+        } catch (e) {
+          transStatusEl.textContent = "ស្ថានភាព៖ មានបញ្ហាក្នុងការចាប់ផ្តើម Microphone។";
+        }
+      });
+
+      stopMicBtn.addEventListener("click", () => {
+        if (recInstance) {
+          try { recInstance.stop(); } catch (e) {}
+          recInstance = null;
+        }
+        transStatusEl.textContent = "ស្ថានភាព៖ បានបញ្ឈប់ Auto Transcript។";
+      });
+    }
 
     try {
       const saved = JSON.parse(localStorage.getItem("oscar_kh_translations") || "null");
