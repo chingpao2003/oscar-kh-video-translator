@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OSCAR KH VIDEO TRANSLATOR</title>
+  <style>
+    :root {
+      --bg-black: #05070e;
+      --bg-navy: #0b132b;
+      --bg-card: #111b38;
+      --accent-blue: #3b82f6;
+      --accent-purple: #8b5cf6;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-soft: rgba(148, 163, 184, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Noto Sans Khmer", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, var(--bg-black) 0%, var(--bg-navy) 60%, #14102b 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 19, 43, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 14px 16px;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .nav-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 16px;
+      background: rgba(5, 7, 14, 0.75);
+      border-bottom: 1px solid var(--border-soft);
+      scrollbar-width: none;
+    }
+
+    .nav-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-btn {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    main {
+      padding: 16px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: rgba(17, 27, 56, 0.9);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+      color: #c4b5fd;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-title">OSCAR KH VIDEO TRANSLATOR</div>
+    <div class="brand-sub">Mobile Web Studio • OPPO Reno 6 Z 5G</div>
+  </header>
+
+  <nav class="nav-bar" id="pageNav" aria-label="13 Pages Navigation"></nav>
+
+  <main>
+    <section class="card" id="pageView">
+      <h2 id="pageTitle">1. Home Dashboard</h2>
+      <p id="pageDesc">កំពុងរៀបចំទំព័រដំបូងសម្រាប់ OSCAR KH VIDEO TRANSLATOR។</p>
+      <span class="badge" id="pageStatus">ជំហានទី ២៖ រចនាសម្ព័ន្ធ ១៣ ទំព័រ</span>
+    </section>
+  </main>
+
+  <script>
+    const pages = [
+      { id: 1, name: "1. Home Dashboard", desc: "ផ្ទាំងគ្រប់គ្រងសង្ខេបគម្រោង ស្ថានភាពធនធាន និងចាប់ផ្តើមដំណើរការបកប្រែវីដេអូ។" },
+      { id: 2, name: "2. Video Upload", desc: "ជ្រើសរើសវីដេអូ (MP4, MOV, MKV) ពី Gallery ឬ Storage ទូរស័ព្ទ និងពិនិត្យទំហំ/រយៈពេល។" },
+      { id: 3, name: "3. Video Preview", desc: "មើលវីដេអូដើម ពិនិត្យព័ត៌មាន File និងគ្រប់គ្រងការបំបែកជាផ្នែក (Chunks)។" },
+      { id: 4, name: "4. Language Selection", desc: "ជ្រើសរើស ឬរកឃើញភាសាដើមដោយស្វ័យប្រវត្តិ (អង់គ្លេស ចិន កូរ៉េ ជប៉ុន ថៃ វៀតណាម...) ដើម្បីបកមកខ្មែរ។" },
+      { id: 5, name: "5. Khmer Translation Editor", desc: "ពិនិត្យ និងកែសម្រួលអត្ថបទបកប្រែភាសាខ្មែរតាមប្រយោគមុនពេលបង្កើតសំឡេង។" },
+      { id: 6, name: "6. Khmer Voice Studio", desc: "បង្កើតសំឡេងនិយាយខ្មែរ កែល្បឿន កែសំឡេង ស្ដាប់សាកល្បង និងបង្កើតផ្នែកដែលបរាជ័យឡើងវិញ។" },
+      { id: 7, name: "7. Subtitle Editor", desc: "កែសម្រួល Subtitle ខ្មែរ ឬ ២ ភាសា កែទំហំ ពណ៌ ផ្ទៃ ទីតាំង ពេលវេលា និងនាំចេញ SRT / VTT / TXT។" },
+      { id: 8, name: "8. Audio Settings", desc: "ជ្រើសរើសសំឡេងដើម សំឡេងខ្មែរ ឬបញ្ចូលគ្នា ព្រមទាំងកែកម្រិតសំឡេង និងការផ្គូផ្គងពេលវេលា។" },
+      { id: 9, name: "9. Video Export", desc: "រៀបចំការនាំចេញវីដេអូ (MP4, 360p/480p/720p ឬដើម) ដាក់ Subtitle និងតាមដានដំណើរការ។" },
+      { id: 10, name: "10. Download Center", desc: "ទាញយកវីដេអូ សំឡេង និង File Subtitle (SRT, VTT, TXT) មករក្សាទុកក្នុង Storage ទូរស័ព្ទ។" },
+      { id: 11, name: "11. Processing History", desc: "មើលប្រវត្តិវីដេអូដែលធ្លាប់ធ្វើ និងការពារការបាត់បង់ទិន្នន័យពេលមានបញ្ហា។" },
+      { id: 12, name: "12. Settings", desc: "កំណត់ការគ្រប់គ្រង Storage / Chunk សុវត្ថិភាពឯកជនភាព និងជម្រើសដំណើរការ។" },
+      { id: 13, name: "13. Help and Tutorial", desc: "មគ្គុទ្ទេសក៍ប្រើប្រាស់ ការព្រមានពីដែនកំណត់ និងការដោះស្រាយបញ្ហាទូទៅលើទូរស័ព្ទ។" }
+    ];
+
+    const navEl = document.getElementById("pageNav");
+    const titleEl = document.getElementById("pageTitle");
+    const descEl = document.getElementById("pageDesc");
+
+    pages.forEach((p, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "nav-btn" + (idx === 0 ? " active" : "");
+      btn.textContent = p.name;
+      btn.type = "button";
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        titleEl.textContent = p.name;
+        descEl.textContent = p.desc;
+      });
+      navEl.appendChild(btn);
+    });
+  </script>
+</body>
+</html>
