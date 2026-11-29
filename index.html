@@ -205,7 +205,7 @@
       color: #cbd5e1;
     }
 
-    select, textarea, input[type="number"], input[type="color"] {
+    select, textarea, input[type="number"], input[type="color"], input[type="range"] {
       width: 100%;
       margin-top: 6px;
       padding: 10px;
@@ -215,6 +215,10 @@
       border: 1px solid var(--border-soft);
       font-family: inherit;
       font-size: 0.9rem;
+    }
+
+    input[type="range"] {
+      padding: 4px 0;
     }
 
     input[type="color"] {
@@ -347,6 +351,56 @@
         <div id="linesContainer"></div>
       </div>
 
+      <div class="sub-box" id="voiceSection">
+        <h3 style="font-size: 1rem; color: #c4b5fd; margin-bottom: 8px;">6. Khmer Voice Studio & 8. Audio Settings</h3>
+
+        <div class="meta-grid">
+          <div>
+            <label for="voiceStyle" style="font-size: 0.82rem; color: #cbd5e1;">ជម្រើសសំឡេង (តាមម៉ូដែលដែលមាន)</label>
+            <select id="voiceStyle">
+              <option value="default" selected>សំឡេងលំនាំដើម (Device Default)</option>
+              <option value="female">សំឡេងស្រី (កែ Pitch/Rate បើគាំទ្រ)</option>
+              <option value="male">សំឡេងប្រុស (កែ Pitch/Rate បើគាំទ្រ)</option>
+            </select>
+          </div>
+          <div>
+            <label for="audioMixMode" style="font-size: 0.82rem; color: #cbd5e1;">របៀបសំឡេងវីដេអូ</label>
+            <select id="audioMixMode">
+              <option value="kh_dub" selected>សំឡេងខ្មែរ (Khmer Dubbed)</option>
+              <option value="orig_only">សំឡេងដើម (Original Audio)</option>
+              <option value="both_duck">សំឡេងដើម + សំឡេងខ្មែរ (បន្ថយសំឡេងដើម)</option>
+            </select>
+          </div>
+          <div>
+            <label for="voiceRate" style="font-size: 0.82rem; color: #cbd5e1;">ល្បឿននិយាយ (<span id="rateVal">1.0</span>x)</label>
+            <input type="range" id="voiceRate" min="0.6" max="1.5" step="0.1" value="1.0" />
+          </div>
+          <div>
+            <label for="voiceVolume" style="font-size: 0.82rem; color: #cbd5e1;">កម្រិតសំឡេង (<span id="volVal">100</span>%)</label>
+            <input type="range" id="voiceVolume" min="0" max="100" step="5" value="100" />
+          </div>
+          <div>
+            <label for="origDuckVol" style="font-size: 0.82rem; color: #cbd5e1;">កម្រិតសំឡេងដើមពេលបញ្ចូលគ្នា (<span id="duckVal">20</span>%)</label>
+            <input type="range" id="origDuckVol" min="0" max="100" step="5" value="20" />
+          </div>
+          <div>
+            <label for="audioSyncSec" style="font-size: 0.82rem; color: #cbd5e1;">ផ្គូផ្គងពេលវេលាសំឡេង (វិនាទី +/-)</label>
+            <input type="number" id="audioSyncSec" value="0" step="0.2" />
+          </div>
+        </div>
+
+        <label for="sampleKhText" style="display: block; margin-top: 10px; font-size: 0.82rem; color: #cbd5e1;">
+          អត្ថបទខ្មែរសម្រាប់សាកល្បងសំឡេង (ឬប្រើប្រយោគទី ១ ដែលបានកែសម្រួល)
+        </label>
+        <input type="text" id="sampleKhText" value="សួស្តី Oscar! ស្វាគមន៍មកកាន់ OSCAR KH VIDEO TRANSLATOR។" style="width: 100%; margin-top: 4px; padding: 10px; border-radius: 10px; background: #0b132b; color: #fff; border: 1px solid var(--border-soft);" />
+
+        <button class="btn" id="previewVoiceBtn" type="button">ស្តាប់សាកល្បងសំឡេង</button>
+        <button class="btn btn-secondary" id="regenVoiceBtn" type="button">បង្កើតសំឡេងឡើងវិញ</button>
+        <button class="btn btn-secondary" id="stopVoiceBtn" type="button">បញ្ឈប់សំឡេង</button>
+        <button class="btn btn-secondary" id="applyAudioMixBtn" type="button">អនុវត្តការកំណត់សំឡេង</button>
+        <p id="voiceStatus" style="margin-top: 8px; font-size: 0.84rem; color: #cbd5e1;">ស្ថានភាពសំឡេង៖ កំពុងពិនិត្យសំឡេងក្នុង Browser...</p>
+      </div>
+
       <div class="sub-box" id="subtitleSection">
         <h3 style="font-size: 1rem; color: #c4b5fd; margin-bottom: 8px;">7. Subtitle Editor & Export (.SRT, .VTT, .TXT)</h3>
 
@@ -440,6 +494,22 @@
     const transStatusEl = document.getElementById("transStatus");
     const linesContainerEl = document.getElementById("linesContainer");
 
+    const voiceStyleEl = document.getElementById("voiceStyle");
+    const audioMixModeEl = document.getElementById("audioMixMode");
+    const voiceRateEl = document.getElementById("voiceRate");
+    const voiceVolumeEl = document.getElementById("voiceVolume");
+    const origDuckVolEl = document.getElementById("origDuckVol");
+    const audioSyncSecEl = document.getElementById("audioSyncSec");
+    const sampleKhTextEl = document.getElementById("sampleKhText");
+    const rateValEl = document.getElementById("rateVal");
+    const volValEl = document.getElementById("volVal");
+    const duckValEl = document.getElementById("duckVal");
+    const previewVoiceBtn = document.getElementById("previewVoiceBtn");
+    const regenVoiceBtn = document.getElementById("regenVoiceBtn");
+    const stopVoiceBtn = document.getElementById("stopVoiceBtn");
+    const applyAudioMixBtn = document.getElementById("applyAudioMixBtn");
+    const voiceStatusEl = document.getElementById("voiceStatus");
+
     const subModeEl = document.getElementById("subMode");
     const subPositionEl = document.getElementById("subPosition");
     const subFontSizeEl = document.getElementById("subFontSize");
@@ -469,6 +539,118 @@
         descEl.textContent = p.desc;
       });
       navEl.appendChild(btn);
+    });
+
+    function syncAudioSliders() {
+      rateValEl.textContent = Number(voiceRateEl.value || 1).toFixed(1);
+      volValEl.textContent = String(voiceVolumeEl.value || 100);
+      duckValEl.textContent = String(origDuckVolEl.value || 20);
+    }
+
+    [voiceRateEl, voiceVolumeEl, origDuckVolEl].forEach((el) => {
+      el.addEventListener("input", syncAudioSliders);
+    });
+
+    function detectKhmerVoice() {
+      if (!("speechSynthesis" in window)) return { supported: false, kmVoice: null };
+      const voices = window.speechSynthesis.getVoices() || [];
+      const kmVoice = voices.find((v) => /km/i.test(v.lang || "") || /khmer/i.test(v.name || "")) || null;
+      return { supported: true, kmVoice };
+    }
+
+    function refreshVoiceStatus(customMsg) {
+      if (customMsg) {
+        voiceStatusEl.textContent = customMsg;
+        return;
+      }
+      const info = detectKhmerVoice();
+      if (!info.supported) {
+        voiceStatusEl.textContent = "ស្ថានភាពសំឡេង៖ Browser នេះមិនគាំទ្រ Speech Synthesis ទេ។";
+      } else if (info.kmVoice) {
+        voiceStatusEl.textContent = `ស្ថានភាពសំឡេង៖ រកឃើញសំឡេងខ្មែរ (${info.kmVoice.name}) ត្រៀមសាកល្បង។`;
+      } else {
+        voiceStatusEl.textContent = "ស្ថានភាពសំឡេង៖ មិនទាន់ផ្ទៀងផ្ទាត់ឃើញ Voice ខ្មែរ (`km-KH`) ក្នុង Browser នេះទេ (អាចប្រើសំឡេងលំនាំដើមដើម្បីតេស្តល្បឿន/កម្រិត)។";
+      }
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => refreshVoiceStatus();
+    }
+
+    function speakKhmerSample(isRegen) {
+      const firstEdited = sentenceItems.find((s) => (s.kh || "").trim().length > 0);
+      const textToSpeak = (sampleKhTextEl.value || "").trim() || (firstEdited ? firstEdited.kh.trim() : "");
+      if (!textToSpeak) {
+        voiceStatusEl.textContent = "ស្ថានភាពសំឡេង៖ សូមបញ្ចូល ឬកែអត្ថបទខ្មែរជាមុនសិន។";
+        return;
+      }
+      if (!("speechSynthesis" in window)) {
+        voiceStatusEl.textContent = "ស្ថានភាពសំឡេង៖ Browser មិនគាំទ្រការអានសំឡេងទេ។";
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(textToSpeak);
+        const info = detectKhmerVoice();
+        if (info.kmVoice) {
+          utter.voice = info.kmVoice;
+          utter.lang = info.kmVoice.lang || "km-KH";
+        } else {
+          utter.lang = "km-KH";
+        }
+        utter.rate = parseFloat(voiceRateEl.value) || 1.0;
+        utter.volume = Math.min(1, Math.max(0, (parseInt(voiceVolumeEl.value, 10) || 100) / 100));
+        if (voiceStyleEl.value === "female") utter.pitch = 1.15;
+        else if (voiceStyleEl.value === "male") utter.pitch = 0.85;
+        else utter.pitch = 1.0;
+
+        utter.onstart = () => {
+          voiceStatusEl.textContent = isRegen
+            ? "ស្ថានភាពសំឡេង៖ កំពុងបង្កើតសំឡេងឡើងវិញ និងចាក់សាកល្បង..."
+            : "ស្ថានភាពសំឡេង៖ កំពុងចាក់សំឡេងសាកល្បង...";
+        };
+        utter.onend = () => {
+          refreshVoiceStatus("ស្ថានភាពសំឡេង៖ បានបញ្ចប់ការស្តាប់សាកល្បង។");
+        };
+        utter.onerror = () => {
+          refreshVoiceStatus("ស្ថានភាពសំឡេង៖ មានបញ្ហាពេលចាក់សំឡេងលើឧបករណ៍នេះ។");
+        };
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        refreshVoiceStatus("ស្ថានភាពសំឡេង៖ មិនអាចចាប់ផ្តើមសំឡេងបានទេ។");
+      }
+    }
+
+    previewVoiceBtn.addEventListener("click", () => speakKhmerSample(false));
+    regenVoiceBtn.addEventListener("click", () => speakKhmerSample(true));
+    stopVoiceBtn.addEventListener("click", () => {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      refreshVoiceStatus("ស្ថានភាពសំឡេង៖ បានបញ្ឈប់សំឡេង។");
+    });
+
+    applyAudioMixBtn.addEventListener("click", () => {
+      const mode = audioMixModeEl.value;
+      const duckPct = parseInt(origDuckVolEl.value, 10) || 20;
+      const syncSec = parseFloat(audioSyncSecEl.value) || 0;
+
+      if (mode === "orig_only") {
+        videoPlayer.muted = false;
+        videoPlayer.volume = 1.0;
+      } else if (mode === "both_duck") {
+        videoPlayer.muted = false;
+        videoPlayer.volume = Math.min(1, Math.max(0, duckPct / 100));
+      } else {
+        videoPlayer.muted = true;
+      }
+
+      if (videoPlayer.src && isFinite(videoPlayer.duration) && videoPlayer.duration > 0) {
+        const nextTime = Math.min(videoPlayer.duration, Math.max(0, videoPlayer.currentTime + syncSec));
+        videoPlayer.currentTime = nextTime;
+      }
+
+      voiceStatusEl.textContent = `ស្ថានភាពសំឡេង៖ បានអនុវត្តរបៀប "${mode}" (Duck ${duckPct}%, Sync ${syncSec}s)។`;
     });
 
     function formatSize(bytes) {
@@ -655,12 +837,19 @@
           const i = parseInt(e.target.getAttribute("data-idx"), 10);
           if (sentenceItems[i]) {
             sentenceItems[i].kh = e.target.value;
+            if (i === 0 && !sampleKhTextEl.dataset.userEdited) {
+              sampleKhTextEl.value = e.target.value;
+            }
             updateSubtitlePreview();
           }
         });
       });
       updateSubtitlePreview();
     }
+
+    sampleKhTextEl.addEventListener("input", () => {
+      sampleKhTextEl.dataset.userEdited = "1";
+    });
 
     buildLinesBtn.addEventListener("click", () => {
       const text = (rawTranscriptEl.value || "").trim();
@@ -704,6 +893,8 @@
       }
     } catch (e) {}
 
+    syncAudioSliders();
+    refreshVoiceStatus();
     updateSubtitlePreview();
   </script>
 </body>
