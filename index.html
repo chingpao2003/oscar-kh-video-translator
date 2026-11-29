@@ -118,6 +118,7 @@
       border: 1px dashed rgba(139, 92, 246, 0.6);
       border-radius: 12px;
       background: rgba(5, 7, 14, 0.45);
+      scroll-margin-top: 120px;
     }
 
     .sub-box {
@@ -142,6 +143,11 @@
     .btn-secondary {
       background: #1e293b;
       border: 1px solid var(--border-soft);
+    }
+
+    .btn-danger {
+      background: #7f1d1d;
+      border: 1px solid rgba(248, 113, 113, 0.4);
     }
 
     .meta-grid {
@@ -267,12 +273,22 @@
       max-width: 100%;
       white-space: pre-line;
     }
+
+    .faq-item {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(5, 7, 14, 0.55);
+      border: 1px solid var(--border-soft);
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
   </style>
 </head>
 <body>
   <header>
     <div class="brand-title">OSCAR KH VIDEO TRANSLATOR</div>
-    <div class="brand-sub">Mobile Web Studio • OPPO Reno 6 Z 5G (8GB RAM)</div>
+    <div class="brand-sub">Mobile Web Studio • OPPO Reno 6 Z 5G (8GB RAM) • 13 Pages Complete</div>
   </header>
 
   <nav class="nav-bar" id="pageNav" aria-label="13 Pages Navigation"></nav>
@@ -282,7 +298,15 @@
       <h2 id="pageTitle">1. Home Dashboard</h2>
       <p id="pageDesc">ផ្ទាំងគ្រប់គ្រងសង្ខេបគម្រោង OSCAR KH VIDEO TRANSLATOR។</p>
 
+      <div class="meta-grid" id="dashboardStats">
+        <div class="meta-item"><span class="meta-label">វីដេអូបច្ចុប្បន្ន</span><span id="dashVideo">មិនទាន់មាន</span></div>
+        <div class="meta-item"><span class="meta-label">ប្រយោគខ្មែរដែលបានរៀបចំ</span><span id="dashLines">0 ប្រយោគ</span></div>
+        <div class="meta-item"><span class="meta-label">ទំហំ Browser Storage</span><span id="dashStorage">0 KB</span></div>
+        <div class="meta-item"><span class="meta-label">ប្រវត្តិការងារ</span><span id="dashHistoryCount">0 កំណត់ត្រា</span></div>
+      </div>
+
       <div class="upload-box" id="videoToolSection">
+        <h3 style="font-size: 1rem; color: #c4b5fd; margin-bottom: 6px;">2. Video Upload & 3. Video Preview</h3>
         <label for="videoInput" style="font-weight: 600; display: block; margin-bottom: 6px;">
           ជ្រើសរើសវីដេអូពី Gallery ឬ Storage (MP4, MOV, MKV...)
         </label>
@@ -316,14 +340,10 @@
 
         <video id="videoPreviewPlayer" controls playsinline></video>
         <div class="chunk-list" id="chunkList"></div>
-
-        <div class="warning-box">
-          ⚠️ ការព្រមាន៖ វីដេអូធំ ឬវែងខ្លាំងលើ Chrome ទូរស័ព្ទអាចប្រើ RAM ច្រើន និងយឺត។ គួរប្រើ Chunks ខ្លី រក្សា Storage ទូរស័ព្ទឱ្យទំនេរ និងកុំបិទ Tab ពេលកំពុងដំណើរការ។
-        </div>
       </div>
 
       <div class="sub-box" id="translationSection">
-        <h3 style="font-size: 1rem; color: #93c5fd; margin-bottom: 8px;">ភាសាដើម និងការកែសម្រួលអត្ថបទខ្មែរ</h3>
+        <h3 style="font-size: 1rem; color: #93c5fd; margin-bottom: 8px;">4. Language Selection & 5. Khmer Translation Editor</h3>
 
         <label for="sourceLang" style="font-size: 0.85rem; color: #cbd5e1;">
           ជ្រើសរើស ឬរកឃើញភាសាដើម → ភាសាខ្មែរ (Khmer)
@@ -489,9 +509,38 @@
         <p id="exportStatusText" style="margin-top: 6px; font-size: 0.84rem; color: #cbd5e1;">
           ស្ថានភាព Export៖ មិនទាន់ចាប់ផ្តើម (ទិន្នន័យត្រូវបានរក្សាទុកក្នុង Browser ដើម្បីការពារការបាត់បង់)
         </p>
+      </div>
 
-        <div class="warning-box">
-          ℹ️ ចំណាំអំពីការ Export វីដេអូ៖ Web App នៅលើ Chrome ទូរស័ព្ទអាចបង្កើត និងទាញយក File Subtitle (`.srt`, `.vtt`, `.txt`) និង Backup (`.json`) បានផ្ទាល់ដោយឥតគិតថ្លៃ។ ចំណែកការ Render/Burn វីដេអូ MP4 ធ្ងន់ៗដោយផ្ទាល់ក្នុង Browser លើទូរស័ព្ទអាចមានដែនកំណត់ RAM/Codec ដូច្នេះគួរប្រើ Subtitle File ផ្ទាល់ ឬភ្ជាប់ជាមួយឧបករណ៍បំប្លែងវីដេអូដែលអ្នកពេញចិត្ត។
+      <div class="sub-box" id="historySettingsHelpSection">
+        <h3 style="font-size: 1rem; color: #c4b5fd; margin-bottom: 8px;">11. Processing History • 12. Settings • 13. Help & Tutorial</h3>
+
+        <div style="margin-bottom: 12px;">
+          <strong style="font-size: 0.92rem; color: #93c5fd;">11. ប្រវត្តិការងារ (Processing History)</strong>
+          <div id="historyList" style="margin-top: 6px; font-size: 0.85rem; color: #cbd5e1;">មិនទាន់មានប្រវត្តិការងារនៅឡើយទេ។</div>
+          <button class="btn btn-secondary" id="saveHistorySnapBtn" type="button">កត់ត្រាទុកក្នុង History</button>
+          <button class="btn btn-danger" id="clearHistoryBtn" type="button">លុប History</button>
+        </div>
+
+        <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-soft);">
+          <strong style="font-size: 0.92rem; color: #93c5fd;">12. ការកំណត់ប្រព័ន្ធ (Settings & RAM/Cache Safety)</strong>
+          <label style="display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 0.85rem; color: #cbd5e1;">
+            <input type="checkbox" id="autoSaveCheck" checked />
+            <span>រក្សាទុកអត្ថបទខ្មែរដោយស្វ័យប្រវត្តិ (Auto-Save ក្នុង Browser ដើម្បីការពារពេល Crash)</span>
+          </label>
+          <button class="btn btn-danger" id="clearAllCacheBtn" type="button">សម្អាត Cache & Storage ទាំងអស់</button>
+          <p id="settingsStatus" style="margin-top: 6px; font-size: 0.84rem; color: #cbd5e1;">
+            ឯកជនភាព៖ File វីដេអូ និងអត្ថបទរបស់អ្នកដំណើរការ និងរក្សាទុកក្នុង Browser លើឧបករណ៍ផ្ទាល់ ដោយគ្មានការផ្ទុកឡើង Cloud ដោយសម្ងាត់ទេ។
+          </p>
+        </div>
+
+        <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-soft);">
+          <strong style="font-size: 0.92rem; color: #93c5fd;">13. មគ្គុទ្ទេសក៍ប្រើប្រាស់ និងការព្រមាន (Help & Tutorial)</strong>
+          <div class="faq-item">
+            <strong>ជំហានប្រើប្រាស់ប្រចាំថ្ងៃ៖</strong> (១) ជ្រើសវីដេអូ និងបំបែក Chunk 30s → (២) Paste អត្ថបទដើម បំបែកប្រយោគ និងកែអត្ថបទខ្មែរ → (៣) សាកល្បងសំឡេង ឬកែ Subtitle → (៤) ទាញយក `.SRT`, `.VTT`, `.TXT` ឬ `.JSON`។
+          </div>
+          <div class="faq-item">
+            <strong>ការព្រមាន & ដែនកំណត់៖</strong> វីដេអូធំ/វែងខ្លាំងលើ Mobile Chrome អាចប្រើ RAM ច្រើន និងយឺត។ គួរប្រើ Chunks ខ្លី ទុក Storage ទំនេរ កុំបិទ Tab ពេលកំពុងដំណើរការ និងចងចាំថា Voice ខ្មែរអាស្រ័យលើ TTS Engine របស់ឧបករណ៍។
+          </div>
         </div>
       </div>
     </section>
@@ -499,24 +548,29 @@
 
   <script>
     const pages = [
-      { id: 1, name: "1. Home Dashboard", desc: "ផ្ទាំងគ្រប់គ្រងសង្ខេបគម្រោង ស្ថានភាពធនធាន និងចាប់ផ្តើមដំណើរការបកប្រែវីដេអូ។" },
-      { id: 2, name: "2. Video Upload", desc: "ជ្រើសរើសវីដេអូ (MP4, MOV, MKV) ពី Gallery ឬ Storage ទូរស័ព្ទ និងពិនិត្យទំហំ/រយៈពេល។" },
-      { id: 3, name: "3. Video Preview", desc: "មើលវីដេអូដើម ពិនិត្យព័ត៌មាន File និងគ្រប់គ្រងការបំបែកជាផ្នែក (Chunks)។" },
-      { id: 4, name: "4. Language Selection", desc: "ជ្រើសរើស ឬរកឃើញភាសាដើមដោយស្វ័យប្រវត្តិ (អង់គ្លេស ចិន កូរ៉េ ជប៉ុន ថៃ វៀតណាម...) ដើម្បីបកមកខ្មែរ។" },
-      { id: 5, name: "5. Khmer Translation Editor", desc: "ពិនិត្យ និងកែសម្រួលអត្ថបទបកប្រែភាសាខ្មែរតាមប្រយោគមុនពេលបង្កើតសំឡេង។" },
-      { id: 6, name: "6. Khmer Voice Studio", desc: "បង្កើតសំឡេងនិយាយខ្មែរ កែល្បឿន កែសំឡេង ស្ដាប់សាកល្បង និងបង្កើតផ្នែកដែលបរាជ័យឡើងវិញ។" },
-      { id: 7, name: "7. Subtitle Editor", desc: "កែសម្រួល Subtitle ខ្មែរ ឬ ២ ភាសា កែទំហំ ពណ៌ ផ្ទៃ ទីតាំង ពេលវេលា និងនាំចេញ SRT / VTT / TXT។" },
-      { id: 8, name: "8. Audio Settings", desc: "ជ្រើសរើសសំឡេងដើម សំឡេងខ្មែរ ឬបញ្ចូលគ្នា ព្រមទាំងកែកម្រិតសំឡេង និងការផ្គូផ្គងពេលវេលា។" },
-      { id: 9, name: "9. Video Export", desc: "រៀបចំការនាំចេញវីដេអូ (MP4, 360p/480p/720p ឬដើម) ដាក់ Subtitle និងតាមដានដំណើរការ។" },
-      { id: 10, name: "10. Download Center", desc: "ទាញយកវីដេអូ សំឡេង និង File Subtitle (SRT, VTT, TXT) មករក្សាទុកក្នុង Storage ទូរស័ព្ទ។" },
-      { id: 11, name: "11. Processing History", desc: "មើលប្រវត្តិវីដេអូដែលធ្លាប់ធ្វើ និងការពារការបាត់បង់ទិន្នន័យពេលមានបញ្ហា។" },
-      { id: 12, name: "12. Settings", desc: "កំណត់ការគ្រប់គ្រង Storage / Chunk សុវត្ថិភាពឯកជនភាព និងជម្រើសដំណើរការ។" },
-      { id: 13, name: "13. Help and Tutorial", desc: "មគ្គុទ្ទេសក៍ប្រើប្រាស់ ការព្រមានពីដែនកំណត់ និងការដោះស្រាយបញ្ហាទូទៅលើទូរស័ព្ទ។" }
+      { id: 1, name: "1. Home Dashboard", target: "dashboardStats", desc: "ផ្ទាំងគ្រប់គ្រងសង្ខេបគម្រោង ស្ថានភាពធនធាន និងចាប់ផ្តើមដំណើរការបកប្រែវីដេអូ។" },
+      { id: 2, name: "2. Video Upload", target: "videoToolSection", desc: "ជ្រើសរើសវីដេអូ (MP4, MOV, MKV) ពី Gallery ឬ Storage ទូរស័ព្ទ និងពិនិត្យទំហំ/រយៈពេល។" },
+      { id: 3, name: "3. Video Preview", target: "videoToolSection", desc: "មើលវីដេអូដើម ពិនិត្យព័ត៌មាន File និងគ្រប់គ្រងការបំបែកជាផ្នែក (Chunks)។" },
+      { id: 4, name: "4. Language Selection", target: "translationSection", desc: "ជ្រើសរើស ឬរកឃើញភាសាដើមដោយស្វ័យប្រវត្តិ (អង់គ្លេស ចិន កូរ៉េ ជប៉ុន ថៃ វៀតណាម...) ដើម្បីបកមកខ្មែរ។" },
+      { id: 5, name: "5. Khmer Translation Editor", target: "translationSection", desc: "ពិនិត្យ និងកែសម្រួលអត្ថបទបកប្រែភាសាខ្មែរតាមប្រយោគមុនពេលបង្កើតសំឡេង។" },
+      { id: 6, name: "6. Khmer Voice Studio", target: "voiceSection", desc: "បង្កើតសំឡេងនិយាយខ្មែរ កែល្បឿន កែសំឡេង ស្ដាប់សាកល្បង និងបង្កើតផ្នែកដែលបរាជ័យឡើងវិញ។" },
+      { id: 7, name: "7. Subtitle Editor", target: "subtitleSection", desc: "កែសម្រួល Subtitle ខ្មែរ ឬ ២ ភាសា កែទំហំ ពណ៌ ផ្ទៃ ទីតាំង ពេលវេលា និងនាំចេញ SRT / VTT / TXT។" },
+      { id: 8, name: "8. Audio Settings", target: "voiceSection", desc: "ជ្រើសរើសសំឡេងដើម សំឡេងខ្មែរ ឬបញ្ចូលគ្នា ព្រមទាំងកែកម្រិតសំឡេង និងការផ្គូផ្គងពេលវេលា។" },
+      { id: 9, name: "9. Video Export", target: "exportDownloadSection", desc: "រៀបចំការនាំចេញវីដេអូ (MP4, 360p/480p/720p ឬដើម) ដាក់ Subtitle និងតាមដានដំណើរការ។" },
+      { id: 10, name: "10. Download Center", target: "exportDownloadSection", desc: "ទាញយកវីដេអូ សំឡេង និង File Subtitle (SRT, VTT, TXT) មករក្សាទុកក្នុង Storage ទូរស័ព្ទ។" },
+      { id: 11, name: "11. Processing History", target: "historySettingsHelpSection", desc: "មើលប្រវត្តិវីដេអូដែលធ្លាប់ធ្វើ និងការពារការបាត់បង់ទិន្នន័យពេលមានបញ្ហា។" },
+      { id: 12, name: "12. Settings", target: "historySettingsHelpSection", desc: "កំណត់ការគ្រប់គ្រង Storage / Chunk សុវត្ថិភាពឯកជនភាព និងជម្រើសដំណើរការ។" },
+      { id: 13, name: "13. Help and Tutorial", target: "historySettingsHelpSection", desc: "មគ្គុទ្ទេសក៍ប្រើប្រាស់ ការព្រមានពីដែនកំណត់ និងការដោះស្រាយបញ្ហាទូទៅលើទូរស័ព្ទ។" }
     ];
 
     const navEl = document.getElementById("pageNav");
     const titleEl = document.getElementById("pageTitle");
     const descEl = document.getElementById("pageDesc");
+    const dashVideoEl = document.getElementById("dashVideo");
+    const dashLinesEl = document.getElementById("dashLines");
+    const dashStorageEl = document.getElementById("dashStorage");
+    const dashHistoryCountEl = document.getElementById("dashHistoryCount");
+
     const videoInput = document.getElementById("videoInput");
     const videoPlayer = document.getElementById("videoPreviewPlayer");
     const metaName = document.getElementById("metaName");
@@ -575,6 +629,13 @@
     const exportProgressBar = document.getElementById("exportProgressBar");
     const exportStatusText = document.getElementById("exportStatusText");
 
+    const historyListEl = document.getElementById("historyList");
+    const saveHistorySnapBtn = document.getElementById("saveHistorySnapBtn");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+    const autoSaveCheckEl = document.getElementById("autoSaveCheck");
+    const clearAllCacheBtn = document.getElementById("clearAllCacheBtn");
+    const settingsStatusEl = document.getElementById("settingsStatus");
+
     let currentObjectUrl = null;
     let totalDurationSec = 0;
     let sentenceItems = [];
@@ -590,11 +651,89 @@
         btn.classList.add("active");
         titleEl.textContent = p.name;
         descEl.textContent = p.desc;
+        const targetEl = document.getElementById(p.target);
+        if (targetEl && p.id !== 1) {
+          targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
       });
       navEl.appendChild(btn);
     });
 
+    function getHistoryArray() {
+      try {
+        const arr = JSON.parse(localStorage.getItem("oscar_kh_history") || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function updateDashboardAndHistory() {
+      dashVideoEl.textContent = metaName.textContent !== "-" ? metaName.textContent : "មិនទាន់មាន";
+      dashLinesEl.textContent = `${sentenceItems.length} ប្រយោគ`;
+
+      let bytes = 0;
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i) || "";
+          const v = localStorage.getItem(k) || "";
+          bytes += (k.length + v.length) * 2;
+        }
+      } catch (e) {}
+      dashStorageEl.textContent = (bytes / 1024).toFixed(1) + " KB";
+
+      const hist = getHistoryArray();
+      dashHistoryCountEl.textContent = `${hist.length} កំណត់ត្រា`;
+      if (hist.length === 0) {
+        historyListEl.textContent = "មិនទាន់មានប្រវត្តិការងារនៅឡើយទេ។";
+      } else {
+        historyListEl.innerHTML = hist
+          .map((h, idx) => `• #${idx + 1}: ${h.videoName || "គ្មានវីដេអូ"} (${h.lineCount || 0} ប្រយោគ) — ${h.time}`)
+          .join("<br>");
+      }
+    }
+
+    function addHistoryRecord() {
+      const hist = getHistoryArray();
+      hist.unshift({
+        videoName: metaName.textContent !== "-" ? metaName.textContent : "អត្ថបទ/Subtitle ផ្ទាល់",
+        lineCount: sentenceItems.length,
+        lang: sourceLangEl.value,
+        time: new Date().toLocaleString()
+      });
+      try {
+        localStorage.setItem("oscar_kh_history", JSON.stringify(hist.slice(0, 15)));
+      } catch (e) {}
+      updateDashboardAndHistory();
+    }
+
+    saveHistorySnapBtn.addEventListener("click", () => {
+      persistSafeState();
+      addHistoryRecord();
+    });
+
+    clearHistoryBtn.addEventListener("click", () => {
+      try {
+        localStorage.removeItem("oscar_kh_history");
+      } catch (e) {}
+      updateDashboardAndHistory();
+    });
+
+    clearAllCacheBtn.addEventListener("click", () => {
+      try {
+        localStorage.removeItem("oscar_kh_translations");
+        localStorage.removeItem("oscar_kh_history");
+        localStorage.removeItem("oscar_kh_last_video");
+      } catch (e) {}
+      sentenceItems = [];
+      linesContainerEl.innerHTML = "";
+      updateSubtitlePreview();
+      updateDashboardAndHistory();
+      settingsStatusEl.textContent = "ស្ថានភាព Settings៖ បានសម្អាត Cache និងទិន្នន័យដែលរក្សាទុកក្នុង Browser រួចរាល់។";
+    });
+
     function persistSafeState() {
+      if (!autoSaveCheckEl.checked) return;
       try {
         localStorage.setItem("oscar_kh_translations", JSON.stringify({
           lang: sourceLangEl.value,
@@ -602,10 +741,12 @@
           savedAt: new Date().toISOString()
         }));
       } catch (e) {}
+      updateDashboardAndHistory();
     }
 
     startExportBtn.addEventListener("click", () => {
       persistSafeState();
+      addHistoryRecord();
       if (exportTimer) clearInterval(exportTimer);
       let pct = 15;
       exportProgressBar.style.width = pct + "%";
@@ -619,7 +760,7 @@
           exportTimer = null;
           exportProgressBar.style.width = "100%";
           exportStatusText.textContent =
-            `ស្ថានភាព Export៖ បានរៀបចំកញ្ចប់ ${exportResEl.value} និងរក្សាទុកទិន្នន័យរួចរាល់។ សូមទាញយក File Subtitle (.SRT/.VTT/.TXT) ឬ Project (.JSON) នៅ Download Center ខាងលើ/ក្រោម។`;
+            `ស្ថានភាព Export៖ បានរៀបចំកញ្ចប់ ${exportResEl.value} និងកត់ត្រាក្នុង History រួចរាល់។ សូមទាញយក .SRT / .VTT / .TXT ឬ .JSON។`;
         } else {
           exportProgressBar.style.width = pct + "%";
         }
@@ -638,7 +779,7 @@
     downloadBackupBtn.addEventListener("click", () => {
       const payload = {
         app: "OSCAR KH VIDEO TRANSLATOR",
-        version: "step-9",
+        version: "complete-13-pages",
         sourceLang: sourceLangEl.value,
         exportSettings: {
           format: exportFormatEl.value,
@@ -872,6 +1013,7 @@
       chunkList.innerHTML = "";
       progressBar.style.width = "25%";
       progressText.textContent = "ស្ថានភាព៖ បានផ្ទុកវីដេអូសម្រាប់ Preview";
+      updateDashboardAndHistory();
 
       try {
         localStorage.setItem("oscar_kh_last_video", JSON.stringify({
@@ -928,6 +1070,7 @@
       chunkList.innerHTML = "";
       progressBar.style.width = "0%";
       progressText.textContent = "ស្ថានភាព៖ បានសម្អាតវីដេអូ";
+      updateDashboardAndHistory();
     });
 
     function renderLines() {
@@ -951,11 +1094,13 @@
             if (i === 0 && !sampleKhTextEl.dataset.userEdited) {
               sampleKhTextEl.value = e.target.value;
             }
+            persistSafeState();
             updateSubtitlePreview();
           }
         });
       });
       updateSubtitlePreview();
+      updateDashboardAndHistory();
     }
 
     sampleKhTextEl.addEventListener("input", () => {
@@ -977,13 +1122,19 @@
         orig,
         kh: ""
       }));
+      persistSafeState();
       renderLines();
       transStatusEl.textContent = `ស្ថានភាព៖ បានបំបែក ${sentenceItems.length} ប្រយោគ (ភាសាដើម៖ ${sourceLangEl.value})។ សូមវាយ/កែអត្ថបទខ្មែរខាងក្រោម។`;
     });
 
     saveLinesBtn.addEventListener("click", () => {
       try {
-        persistSafeState();
+        localStorage.setItem("oscar_kh_translations", JSON.stringify({
+          lang: sourceLangEl.value,
+          items: sentenceItems,
+          savedAt: new Date().toISOString()
+        }));
+        updateDashboardAndHistory();
         transStatusEl.textContent = `ស្ថានភាព៖ បានរក្សាទុក ${sentenceItems.length} ប្រយោគក្នុង Browser រួចរាល់។`;
       } catch (e) {
         transStatusEl.textContent = "ស្ថានភាព៖ មិនអាចរក្សាទុកក្នុង Browser បានទេ (ពិនិត្យ Storage)។";
@@ -1003,6 +1154,7 @@
     syncAudioSliders();
     refreshVoiceStatus();
     updateSubtitlePreview();
+    updateDashboardAndHistory();
   </script>
 </body>
 </html>
