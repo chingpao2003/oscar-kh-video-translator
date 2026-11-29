@@ -360,15 +360,19 @@
         </select>
 
         <label for="rawTranscript" style="display: block; margin-top: 10px; font-size: 0.85rem; color: #cbd5e1;">
-          អត្ថបទដើម ឬ Transcript (វាយ ឬ Paste អត្ថបទតាមប្រយោគដើម្បីរៀបចំការបកប្រែខ្មែរ)
+          អត្ថបទដើម ឬ Transcript (ស្តាប់ពីវីដេអូ ឬ Paste អត្ថបទដើមដើម្បីបំបែកប្រយោគ និងកែខ្មែរ)
         </label>
         <textarea id="rawTranscript" rows="3" placeholder="ឧទាហរណ៍៖ Hello Oscar! Welcome to our studio. Let's start the mission today."></textarea>
 
         <button class="btn" id="buildLinesBtn" type="button">បំបែកជាប្រយោគ & ត្រៀមអត្ថបទខ្មែរ</button>
         <button class="btn btn-secondary" id="saveLinesBtn" type="button">រក្សាទុកអត្ថបទខ្មែរ</button>
-        <button class="btn btn-secondary" id="autoMicBtn" type="button">Auto Transcript (Mic)</button>
-        <button class="btn btn-secondary" id="stopMicBtn" type="button">បញ្ឈប់ Mic</button>
+        <button class="btn btn-secondary" id="autoVideoListenBtn" type="button">ស្តាប់សំឡេងវីដេអូ & Transcript</button>
+        <button class="btn btn-secondary" id="stopVideoListenBtn" type="button">ផ្អាកវីដេអូ & ឈប់ស្តាប់</button>
         <p id="transStatus" style="margin-top: 8px; font-size: 0.84rem; color: #cbd5e1;">ស្ថានភាព៖ ត្រៀមរួចរាល់ (មិនទាន់បានកែសម្រួលប្រយោគ)</p>
+
+        <div class="warning-box">
+          ℹ️ ចំណាំអំពីការស្តាប់សំឡេងវីដេអូក្នុង Browser៖ Web App សុទ្ធលើ Browser ទូរស័ព្ទអាចចាក់វីដេអូ និងព្យាយាមចាប់សំឡេងតាម SpeechRecognition ពេលវីដេអូកំពុងលេង ប៉ុន្តែ Mobile Chrome អាចមិនចាប់សំឡេងពី Video Element បានរលូនគ្រប់វីដេអូទេ។ ប្រសិនបើមិនចាប់បាន គួរប្រើឧបករណ៍បំប្លែងសំឡេងទៅអត្ថបទដាច់ដោយឡែក រួច Paste ចូលប្រអប់នេះ។
+        </div>
 
         <div id="linesContainer"></div>
       </div>
@@ -538,10 +542,10 @@
         <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-soft);">
           <strong style="font-size: 0.92rem; color: #93c5fd;">13. មគ្គុទ្ទេសក៍ប្រើប្រាស់ និងការព្រមាន (Help & Tutorial)</strong>
           <div class="faq-item">
-            <strong>ជំហានប្រើប្រាស់ប្រចាំថ្ងៃ៖</strong> (១) ជ្រើសវីដេអូ និងបំបែក Chunk 30s → (២) ប្រើ Auto Transcript (Mic) ឬ Paste អត្ថបទដើម បំបែកប្រយោគ និងកែអត្ថបទខ្មែរ → (៣) សាកល្បងសំឡេង ឬកែ Subtitle → (៤) ទាញយក `.SRT`, `.VTT`, `.TXT` ឬ `.JSON`។
+            <strong>ជំហានប្រើប្រាស់ប្រចាំថ្ងៃ៖</strong> (១) ជ្រើសវីដេអូ និងបំបែក Chunk 30s → (២) ស្តាប់វីដេអូ ឬ Paste អត្ថបទដើម បំបែកប្រយោគ និងកែអត្ថបទខ្មែរ → (៣) សាកល្បងសំឡេង ឬកែ Subtitle → (៤) ទាញយក `.SRT`, `.VTT`, `.TXT` ឬ `.JSON`។
           </div>
           <div class="faq-item">
-            <strong>ការព្រមាន & ដែនកំណត់៖</strong> វីដេអូធំ/វែងខ្លាំងលើ Mobile Chrome អាចប្រើ RAM ច្រើន និងយឺត។ គួរប្រើ Chunks ខ្លី ទុក Storage ទំនេរ កុំបិទ Tab ពេលកំពុងដំណើរការ និងចងចាំថា Voice ខ្មែរអាស្រ័យលើ TTS Engine របស់ឧបករណ៍។
+            <strong>ការព្រមាន & ដែនកំណត់៖</strong> វីដេអូធំ/វែងខ្លាំងលើ Mobile Chrome អាចប្រើ RAM ច្រើន និងយឺត។ គួរប្រើ Chunks ខ្លី ទុក Storage ទំនេរ កុំបិទ Tab ពេលកំពុងដំណើរការ និងចងចាំថា Browser ធម្មតាមានដែនកំណត់ក្នុងការស្រង់សំឡេងពីវីដេអូដោយផ្ទាល់។
           </div>
         </div>
       </div>
@@ -781,7 +785,7 @@
     downloadBackupBtn.addEventListener("click", () => {
       const payload = {
         app: "OSCAR KH VIDEO TRANSLATOR",
-        version: "complete-13-pages-auto-mic",
+        version: "complete-13-pages-video-listen",
         sourceLang: sourceLangEl.value,
         exportSettings: {
           format: exportFormatEl.value,
@@ -1143,10 +1147,10 @@
       }
     });
 
-    const autoMicBtn = document.getElementById("autoMicBtn");
-    const stopMicBtn = document.getElementById("stopMicBtn");
+    const autoVideoListenBtn = document.getElementById("autoVideoListenBtn");
+    const stopVideoListenBtn = document.getElementById("stopVideoListenBtn");
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recInstance = null;
+    let videoRecInstance = null;
 
     function mapLangToSpeechLocale(code) {
       const map = {
@@ -1160,19 +1164,43 @@
       return map[code] || "km-KH";
     }
 
-    if (autoMicBtn && stopMicBtn) {
-      autoMicBtn.addEventListener("click", () => {
-        if (!SpeechRec) {
-          transStatusEl.textContent = "ស្ថានភាព៖ Browser នេះមិនគាំទ្រ Auto Transcript តាម Mic ទេ (អាច Paste អត្ថបទផ្ទាល់)។";
+    function stopVideoAndListener(msg) {
+      if (videoRecInstance) {
+        try { videoRecInstance.stop(); } catch (e) {}
+        videoRecInstance = null;
+      }
+      if (videoPlayer && !videoPlayer.paused) {
+        try { videoPlayer.pause(); } catch (e) {}
+      }
+      if (msg) transStatusEl.textContent = msg;
+    }
+
+    if (autoVideoListenBtn && stopVideoListenBtn) {
+      autoVideoListenBtn.addEventListener("click", async () => {
+        if (!videoPlayer.src) {
+          transStatusEl.textContent = "ស្ថានភាព៖ សូមជ្រើសរើស File វីដេអូជាមុនសិន ដើម្បីចាក់ និងស្តាប់សំឡេងវីដេអូ។";
           return;
         }
         try {
+          videoPlayer.muted = false;
+          await videoPlayer.play();
+        } catch (e) {
+          transStatusEl.textContent = "ស្ថានភាព៖ មិនអាចចាក់វីដេអូដោយស្វ័យប្រវត្តិបានទេ សូមចុច Play លើវីដេអូ។";
+        }
+
+        if (!SpeechRec) {
+          transStatusEl.textContent = "ស្ថានភាព៖ វីដេអូកំពុងចាក់ ប៉ុន្តែ Browser នេះមិនគាំទ្រ SpeechRecognition សម្រាប់ស្រង់សំឡេងដោយស្វ័យប្រវត្តិទេ។";
+          return;
+        }
+
+        try {
           const locale = mapLangToSpeechLocale(sourceLangEl.value);
-          recInstance = new SpeechRec();
-          recInstance.lang = locale;
-          recInstance.interimResults = true;
-          recInstance.continuous = true;
-          recInstance.onresult = (ev) => {
+          videoRecInstance = new SpeechRec();
+          videoRecInstance.lang = locale;
+          videoRecInstance.interimResults = true;
+          videoRecInstance.continuous = true;
+
+          videoRecInstance.onresult = (ev) => {
             let finalTxt = "";
             for (let i = ev.resultIndex; i < ev.results.length; i++) {
               if (ev.results[i].isFinal) {
@@ -1183,22 +1211,24 @@
               rawTranscriptEl.value = (rawTranscriptEl.value + " " + finalTxt).trim();
             }
           };
-          recInstance.onerror = () => {
-            transStatusEl.textContent = `ស្ថានភាព៖ មិនអាចស្តាប់សំឡេងបាន (ពិនិត្យ Microphone Permission ឬការគាំទ្រភាសា ${locale})។`;
+
+          videoRecInstance.onerror = () => {
+            transStatusEl.textContent = `ស្ថានភាព៖ វីដេអូកំពុងចាក់ ប៉ុន្តែ Browser មិនអាចចាប់សំឡេងវីដេអូដោយផ្ទាល់បាន (គួរ Paste Transcript ដើមដោយផ្ទាល់ដើម្បីបំបែកប្រយោគ)។`;
           };
-          recInstance.start();
-          transStatusEl.textContent = `ស្ថានភាព៖ កំពុងស្តាប់សំឡេង (${locale}) ដើម្បីសរសេរ Transcript Auto...`;
+
+          videoRecInstance.start();
+          transStatusEl.textContent = `ស្ថានភាព៖ កំពុងចាក់វីដេអូ និងព្យាយាមស្តាប់សំឡេងវីដេអូ (${locale})...`;
         } catch (e) {
-          transStatusEl.textContent = "ស្ថានភាព៖ មានបញ្ហាក្នុងការចាប់ផ្តើម Microphone។";
+          transStatusEl.textContent = "ស្ថានភាព៖ វីដេអូកំពុងចាក់ ប៉ុន្តែមិនអាចចាប់ផ្តើម SpeechRecognition លើវីដេអូនេះបានទេ។";
         }
       });
 
-      stopMicBtn.addEventListener("click", () => {
-        if (recInstance) {
-          try { recInstance.stop(); } catch (e) {}
-          recInstance = null;
-        }
-        transStatusEl.textContent = "ស្ថានភាព៖ បានបញ្ឈប់ Auto Transcript។";
+      stopVideoListenBtn.addEventListener("click", () => {
+        stopVideoAndListener("ស្ថានភាព៖ បានផ្អាកវីដេអូ និងបញ្ឈប់ការស្តាប់។");
+      });
+
+      videoPlayer.addEventListener("ended", () => {
+        stopVideoAndListener("ស្ថានភាព៖ វីដេអូចាក់ចប់ហើយ។ អ្នកអាចពិនិត្យ Transcript ហើយចុច «បំបែកជាប្រយោគ» បាន។");
       });
     }
 
