@@ -127,16 +127,16 @@
 
     .btn {
       display: inline-block;
-      padding: 10px 16px;
+      padding: 10px 14px;
       border-radius: 10px;
       border: none;
       background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
       color: #fff;
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       cursor: pointer;
       margin-top: 8px;
-      margin-right: 8px;
+      margin-right: 6px;
     }
 
     .btn-secondary {
@@ -205,7 +205,7 @@
       color: #cbd5e1;
     }
 
-    select, textarea {
+    select, textarea, input[type="number"], input[type="color"] {
       width: 100%;
       margin-top: 6px;
       padding: 10px;
@@ -215,6 +215,11 @@
       border: 1px solid var(--border-soft);
       font-family: inherit;
       font-size: 0.9rem;
+    }
+
+    input[type="color"] {
+      height: 42px;
+      padding: 4px;
     }
 
     .line-card {
@@ -229,6 +234,34 @@
       font-size: 0.84rem;
       color: var(--text-muted);
       margin-bottom: 6px;
+    }
+
+    .sub-preview-stage {
+      margin-top: 12px;
+      min-height: 92px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #02040a;
+      border: 1px solid var(--border-soft);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sub-preview-stage.pos-top {
+      align-items: flex-start;
+    }
+
+    .sub-preview-stage.pos-middle {
+      align-items: center;
+    }
+
+    .sub-caption-box {
+      padding: 6px 12px;
+      border-radius: 8px;
+      text-align: center;
+      max-width: 100%;
+      white-space: pre-line;
     }
   </style>
 </head>
@@ -305,13 +338,64 @@
         <label for="rawTranscript" style="display: block; margin-top: 10px; font-size: 0.85rem; color: #cbd5e1;">
           អត្ថបទដើម ឬ Transcript (វាយ ឬ Paste អត្ថបទតាមប្រយោគដើម្បីរៀបចំការបកប្រែខ្មែរ)
         </label>
-        <textarea id="rawTranscript" rows="4" placeholder="ឧទាហរណ៍៖ Hello Oscar! Welcome to our studio. Let's start the mission today."></textarea>
+        <textarea id="rawTranscript" rows="3" placeholder="ឧទាហរណ៍៖ Hello Oscar! Welcome to our studio. Let's start the mission today."></textarea>
 
         <button class="btn" id="buildLinesBtn" type="button">បំបែកជាប្រយោគ & ត្រៀមអត្ថបទខ្មែរ</button>
         <button class="btn btn-secondary" id="saveLinesBtn" type="button">រក្សាទុកអត្ថបទខ្មែរ</button>
         <p id="transStatus" style="margin-top: 8px; font-size: 0.84rem; color: #cbd5e1;">ស្ថានភាព៖ ត្រៀមរួចរាល់ (មិនទាន់បានកែសម្រួលប្រយោគ)</p>
 
         <div id="linesContainer"></div>
+      </div>
+
+      <div class="sub-box" id="subtitleSection">
+        <h3 style="font-size: 1rem; color: #c4b5fd; margin-bottom: 8px;">7. Subtitle Editor & Export (.SRT, .VTT, .TXT)</h3>
+
+        <div class="meta-grid">
+          <div>
+            <label for="subMode" style="font-size: 0.82rem; color: #cbd5e1;">របៀប Subtitle</label>
+            <select id="subMode">
+              <option value="kh_only" selected>ខ្មែរតែមួយ (Khmer Only)</option>
+              <option value="bilingual">២ ភាសា (Original + Khmer)</option>
+            </select>
+          </div>
+          <div>
+            <label for="subPosition" style="font-size: 0.82rem; color: #cbd5e1;">ទីតាំង Subtitle</label>
+            <select id="subPosition">
+              <option value="bottom" selected>ខាងក្រោម (Bottom)</option>
+              <option value="middle">កណ្តាល (Middle)</option>
+              <option value="top">ខាងលើ (Top)</option>
+            </select>
+          </div>
+          <div>
+            <label for="subFontSize" style="font-size: 0.82rem; color: #cbd5e1;">ទំហំអក្សរ (px)</label>
+            <input type="number" id="subFontSize" value="18" min="12" max="42" />
+          </div>
+          <div>
+            <label for="subTimingOffset" style="font-size: 0.82rem; color: #cbd5e1;">កែពេលវេលា (វិនាទី +/-)</label>
+            <input type="number" id="subTimingOffset" value="0" step="0.5" />
+          </div>
+          <div>
+            <label for="subTextColor" style="font-size: 0.82rem; color: #cbd5e1;">ពណ៌អក្សរ</label>
+            <input type="color" id="subTextColor" value="#ffffff" />
+          </div>
+          <div>
+            <label for="subBgStyle" style="font-size: 0.82rem; color: #cbd5e1;">ផ្ទៃខាងក្រោយអក្សរ</label>
+            <select id="subBgStyle">
+              <option value="rgba(0, 0, 0, 0.78)" selected>ខ្មៅស្រអាប់ (Dark Box)</option>
+              <option value="rgba(11, 19, 43, 0.85)">ខៀវជ្រៅ (Deep Navy)</option>
+              <option value="transparent">គ្មានផ្ទៃ (Transparent)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sub-preview-stage" id="subPreviewStage">
+          <div class="sub-caption-box" id="subCaptionBox">សួស្តី Oscar! ស្វាគមន៍មកកាន់ស្ទូឌីយោរបស់យើង។</div>
+        </div>
+
+        <button class="btn" id="exportSrtBtn" type="button">ទាញយក .SRT</button>
+        <button class="btn" id="exportVttBtn" type="button">ទាញយក .VTT</button>
+        <button class="btn btn-secondary" id="exportTxtBtn" type="button">ទាញយក .TXT</button>
+        <p id="subExportStatus" style="margin-top: 8px; font-size: 0.84rem; color: #cbd5e1;">ស្ថានភាព Subtitle៖ ត្រៀម Export</p>
       </div>
     </section>
   </main>
@@ -356,6 +440,19 @@
     const transStatusEl = document.getElementById("transStatus");
     const linesContainerEl = document.getElementById("linesContainer");
 
+    const subModeEl = document.getElementById("subMode");
+    const subPositionEl = document.getElementById("subPosition");
+    const subFontSizeEl = document.getElementById("subFontSize");
+    const subTimingOffsetEl = document.getElementById("subTimingOffset");
+    const subTextColorEl = document.getElementById("subTextColor");
+    const subBgStyleEl = document.getElementById("subBgStyle");
+    const subPreviewStageEl = document.getElementById("subPreviewStage");
+    const subCaptionBoxEl = document.getElementById("subCaptionBox");
+    const exportSrtBtn = document.getElementById("exportSrtBtn");
+    const exportVttBtn = document.getElementById("exportVttBtn");
+    const exportTxtBtn = document.getElementById("exportTxtBtn");
+    const subExportStatusEl = document.getElementById("subExportStatus");
+
     let currentObjectUrl = null;
     let totalDurationSec = 0;
     let sentenceItems = [];
@@ -386,6 +483,84 @@
       const s = Math.floor(sec % 60);
       return `${m}n ${s}s`;
     }
+
+    function toSrtTime(totalSec) {
+      const safe = Math.max(0, totalSec);
+      const h = String(Math.floor(safe / 3600)).padStart(2, "0");
+      const m = String(Math.floor((safe % 3600) / 60)).padStart(2, "0");
+      const s = String(Math.floor(safe % 60)).padStart(2, "0");
+      const ms = String(Math.floor((safe - Math.floor(safe)) * 1000)).padStart(3, "0");
+      return `${h}:${m}:${s},${ms}`;
+    }
+
+    function toVttTime(totalSec) {
+      return toSrtTime(totalSec).replace(",", ".");
+    }
+
+    function getActiveEntries() {
+      const offset = parseFloat(subTimingOffsetEl.value) || 0;
+      const sourceList = sentenceItems.length > 0
+        ? sentenceItems
+        : [{ orig: "Hello Oscar!", kh: "សួស្តី Oscar! ស្វាគមន៍មកកាន់ស្ទូឌីយោរបស់យើង។" }];
+
+      return sourceList.map((item, idx) => {
+        const start = Math.max(0, idx * 4 + offset);
+        const end = Math.max(start + 1, (idx + 1) * 4 + offset);
+        const khText = (item.kh || "").trim() || item.orig || "";
+        const text = subModeEl.value === "bilingual" && item.orig
+          ? `${item.orig}\n${khText}`
+          : khText;
+        return { index: idx + 1, start, end, text };
+      });
+    }
+
+    function updateSubtitlePreview() {
+      subPreviewStageEl.className = "sub-preview-stage pos-" + subPositionEl.value;
+      const size = Math.min(42, Math.max(12, parseInt(subFontSizeEl.value, 10) || 18));
+      subCaptionBoxEl.style.fontSize = size + "px";
+      subCaptionBoxEl.style.color = subTextColorEl.value;
+      subCaptionBoxEl.style.background = subBgStyleEl.value;
+
+      const entries = getActiveEntries();
+      subCaptionBoxEl.textContent = entries[0] ? entries[0].text : "";
+    }
+
+    [subModeEl, subPositionEl, subFontSizeEl, subTimingOffsetEl, subTextColorEl, subBgStyleEl].forEach((el) => {
+      el.addEventListener("input", updateSubtitlePreview);
+      el.addEventListener("change", updateSubtitlePreview);
+    });
+
+    function downloadTextFile(filename, content) {
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      subExportStatusEl.textContent = `ស្ថានភាព Subtitle៖ បានទាញយក ${filename} រួចរាល់។`;
+    }
+
+    exportSrtBtn.addEventListener("click", () => {
+      const srt = getActiveEntries()
+        .map((e) => `${e.index}\n${toSrtTime(e.start)} --> ${toSrtTime(e.end)}\n${e.text}`)
+        .join("\n\n");
+      downloadTextFile("oscar_kh_subtitle.srt", srt);
+    });
+
+    exportVttBtn.addEventListener("click", () => {
+      const vttBody = getActiveEntries()
+        .map((e) => `${toVttTime(e.start)} --> ${toVttTime(e.end)}\n${e.text}`)
+        .join("\n\n");
+      downloadTextFile("oscar_kh_subtitle.vtt", "WEBVTT\n\n" + vttBody);
+    });
+
+    exportTxtBtn.addEventListener("click", () => {
+      const txt = getActiveEntries().map((e) => e.text).join("\n");
+      downloadTextFile("oscar_kh_subtitle.txt", txt);
+    });
 
     videoInput.addEventListener("change", () => {
       const file = videoInput.files && videoInput.files[0];
@@ -480,9 +655,11 @@
           const i = parseInt(e.target.getAttribute("data-idx"), 10);
           if (sentenceItems[i]) {
             sentenceItems[i].kh = e.target.value;
+            updateSubtitlePreview();
           }
         });
       });
+      updateSubtitlePreview();
     }
 
     buildLinesBtn.addEventListener("click", () => {
@@ -526,6 +703,8 @@
         transStatusEl.textContent = `ស្ថានភាព៖ បានផ្ទុក ${sentenceItems.length} ប្រយោគដែលបានរក្សាទុកពីមុន។`;
       }
     } catch (e) {}
+
+    updateSubtitlePreview();
   </script>
 </body>
 </html>
