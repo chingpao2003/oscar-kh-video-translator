@@ -14,6 +14,9 @@
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --border-soft: rgba(148, 163, 184, 0.2);
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-border: rgba(245, 158, 11, 0.4);
+      --warn-text: #fde68a;
     }
 
     * {
@@ -34,7 +37,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(11, 19, 43, 0.92);
+      background: rgba(11, 19, 43, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border-soft);
       padding: 14px 16px;
@@ -58,7 +61,7 @@
       gap: 8px;
       overflow-x: auto;
       padding: 10px 16px;
-      background: rgba(5, 7, 14, 0.75);
+      background: rgba(5, 7, 14, 0.78);
       border-bottom: 1px solid var(--border-soft);
       scrollbar-width: none;
     }
@@ -91,7 +94,7 @@
     }
 
     .card {
-      background: rgba(17, 27, 56, 0.9);
+      background: rgba(17, 27, 56, 0.92);
       border: 1px solid var(--border-soft);
       border-radius: 16px;
       padding: 16px;
@@ -106,25 +109,102 @@
 
     .card p {
       color: var(--text-muted);
-      font-size: 0.95rem;
+      font-size: 0.94rem;
     }
 
-    .badge {
+    .upload-box {
+      margin-top: 12px;
+      padding: 14px;
+      border: 1px dashed rgba(139, 92, 246, 0.6);
+      border-radius: 12px;
+      background: rgba(5, 7, 14, 0.45);
+    }
+
+    .btn {
       display: inline-block;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-top: 8px;
+      margin-right: 8px;
+    }
+
+    .btn-secondary {
+      background: #1e293b;
+      border: 1px solid var(--border-soft);
+    }
+
+    .meta-grid {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+
+    .meta-item {
+      background: rgba(5, 7, 14, 0.5);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .meta-label {
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      display: block;
+    }
+
+    video {
+      width: 100%;
+      max-height: 300px;
+      border-radius: 12px;
+      background: #000;
+      margin-top: 12px;
+    }
+
+    .warning-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 0.84rem;
+    }
+
+    .progress-wrap {
+      margin-top: 12px;
+      background: rgba(5, 7, 14, 0.7);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-soft);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+      transition: width 0.25s ease;
+    }
+
+    .chunk-list {
       margin-top: 10px;
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      background: rgba(59, 130, 246, 0.18);
-      color: #93c5fd;
-      border: 1px solid rgba(59, 130, 246, 0.35);
+      font-size: 0.85rem;
+      color: #cbd5e1;
     }
   </style>
 </head>
 <body>
   <header>
     <div class="brand-title">OSCAR KH VIDEO TRANSLATOR</div>
-    <div class="brand-sub">Mobile Web Studio • OPPO Reno 6 Z 5G</div>
+    <div class="brand-sub">Mobile Web Studio • OPPO Reno 6 Z 5G (8GB RAM)</div>
   </header>
 
   <nav class="nav-bar" id="pageNav" aria-label="13 Pages Navigation"></nav>
@@ -132,8 +212,47 @@
   <main>
     <section class="card" id="pageView">
       <h2 id="pageTitle">1. Home Dashboard</h2>
-      <p id="pageDesc">កំពុងរៀបចំទំព័រដំបូងសម្រាប់ OSCAR KH VIDEO TRANSLATOR។</p>
-      <span class="badge" id="pageStatus">ជំហានទី ២៖ រចនាសម្ព័ន្ធ ១៣ ទំព័រ</span>
+      <p id="pageDesc">ផ្ទាំងគ្រប់គ្រងសង្ខេបគម្រោង OSCAR KH VIDEO TRANSLATOR។</p>
+
+      <div class="upload-box" id="videoToolSection">
+        <label for="videoInput" style="font-weight: 600; display: block; margin-bottom: 6px;">
+          ជ្រើសរើសវីដេអូពី Gallery ឬ Storage (MP4, MOV, MKV...)
+        </label>
+        <input type="file" id="videoInput" accept="video/*,.mkv,.mp4,.mov" />
+
+        <div>
+          <label for="chunkSeconds" style="display: block; margin-top: 10px; font-size: 0.85rem; color: #cbd5e1;">
+            រយៈពេលបំបែក Chunk (វិនាទី — ណែនាំ 30s ដើម្បីការពារ RAM លើទូរស័ព្ទ)
+          </label>
+          <select id="chunkSeconds" style="margin-top: 4px; padding: 8px; border-radius: 8px; background: #0b132b; color: #fff; border: 1px solid var(--border-soft);">
+            <option value="15">15 វិនាទី (ស្រាលបំផុត)</option>
+            <option value="30" selected>30 វិនាទី (ណែនាំ)</option>
+            <option value="60">60 វិនាទី (សម្រាប់វីដេអូមធ្យម)</option>
+          </select>
+        </div>
+
+        <button class="btn" id="prepareChunksBtn" type="button">រៀបចំ Chunk & ពិនិត្យ</button>
+        <button class="btn btn-secondary" id="clearVideoBtn" type="button">សម្អាតវីដេអូ</button>
+
+        <div class="progress-wrap">
+          <div class="progress-fill" id="progressBar"></div>
+        </div>
+        <p id="progressText" style="margin-top: 6px; font-size: 0.84rem;">ស្ថានភាព៖ មិនទាន់ជ្រើសរើសវីដេអូ</p>
+
+        <div class="meta-grid">
+          <div class="meta-item"><span class="meta-label">ឈ្មោះ File</span><span id="metaName">-</span></div>
+          <div class="meta-item"><span class="meta-label">ទំហំ File</span><span id="metaSize">-</span></div>
+          <div class="meta-item"><span class="meta-label">រយៈពេលសរុប</span><span id="metaDuration">-</span></div>
+          <div class="meta-item"><span class="meta-label">ចំនួន Chunks</span><span id="metaChunks">0</span></div>
+        </div>
+
+        <video id="videoPreviewPlayer" controls playsinline></video>
+        <div class="chunk-list" id="chunkList"></div>
+
+        <div class="warning-box">
+          ⚠️ ការព្រមាន៖ វីដេអូធំ ឬវែងខ្លាំងលើ Chrome ទូរស័ព្ទអាចប្រើ RAM ច្រើន និងយឺត។ គួរប្រើ Chunks ខ្លី រក្សា Storage ទូរស័ព្ទឱ្យទំនេរ និងកុំបិទ Tab ពេលកំពុងដំណើរការ។
+        </div>
+      </div>
     </section>
   </main>
 
@@ -157,6 +276,21 @@
     const navEl = document.getElementById("pageNav");
     const titleEl = document.getElementById("pageTitle");
     const descEl = document.getElementById("pageDesc");
+    const videoInput = document.getElementById("videoInput");
+    const videoPlayer = document.getElementById("videoPreviewPlayer");
+    const metaName = document.getElementById("metaName");
+    const metaSize = document.getElementById("metaSize");
+    const metaDuration = document.getElementById("metaDuration");
+    const metaChunks = document.getElementById("metaChunks");
+    const chunkSecondsEl = document.getElementById("chunkSeconds");
+    const prepareChunksBtn = document.getElementById("prepareChunksBtn");
+    const clearVideoBtn = document.getElementById("clearVideoBtn");
+    const progressBar = document.getElementById("progressBar");
+    const progressText = document.getElementById("progressText");
+    const chunkList = document.getElementById("chunkList");
+
+    let currentObjectUrl = null;
+    let totalDurationSec = 0;
 
     pages.forEach((p, idx) => {
       const btn = document.createElement("button");
@@ -171,6 +305,95 @@
       });
       navEl.appendChild(btn);
     });
+
+    function formatSize(bytes) {
+      if (!bytes && bytes !== 0) return "-";
+      const mb = bytes / (1024 * 1024);
+      return mb >= 1024 ? (mb / 1024).toFixed(2) + " GB" : mb.toFixed(2) + " MB";
+    }
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec <= 0) return "-";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}n ${s}s`;
+    }
+
+    videoInput.addEventListener("change", () => {
+      const file = videoInput.files && videoInput.files[0];
+      if (!file) return;
+
+      if (currentObjectUrl) {
+        URL.revokeObjectURL(currentObjectUrl);
+      }
+      currentObjectUrl = URL.createObjectURL(file);
+      videoPlayer.src = currentObjectUrl;
+
+      metaName.textContent = file.name;
+      metaSize.textContent = formatSize(file.size);
+      metaDuration.textContent = "កំពុងអាន...";
+      metaChunks.textContent = "0";
+      chunkList.innerHTML = "";
+      progressBar.style.width = "25%";
+      progressText.textContent = "ស្ថានភាព៖ បានផ្ទុកវីដេអូសម្រាប់ Preview";
+
+      try {
+        localStorage.setItem("oscar_kh_last_video", JSON.stringify({
+          name: file.name,
+          size: file.size,
+          updatedAt: new Date().toISOString()
+        }));
+      } catch (e) {}
+
+      videoPlayer.onloadedmetadata = () => {
+        totalDurationSec = videoPlayer.duration || 0;
+        metaDuration.textContent = formatTime(totalDurationSec);
+        progressBar.style.width = "50%";
+        progressText.textContent = "ស្ថានភាព៖ ត្រៀមរួចរាល់សម្រាប់បំបែក Chunk";
+      };
+    });
+
+    prepareChunksBtn.addEventListener("click", () => {
+      if (!totalDurationSec || totalDurationSec <= 0) {
+        progressText.textContent = "ស្ថានភាព៖ សូមជ្រើសរើសវីដេអូជាមុនសិន";
+        return;
+      }
+      const step = parseInt(chunkSecondsEl.value, 10) || 30;
+      const count = Math.ceil(totalDurationSec / step);
+      metaChunks.textContent = String(count);
+      progressBar.style.width = "100%";
+      progressText.textContent = `ស្ថានភាព៖ បានរៀបចំ ${count} Chunks (${step}s ក្នុងមួយ Chunk)`;
+
+      const items = [];
+      for (let i = 0; i < Math.min(count, 10); i++) {
+        const start = i * step;
+        const end = Math.min((i + 1) * step, totalDurationSec);
+        items.push(`• Chunk ${i + 1}: ${Math.floor(start)}s – ${Math.floor(end)}s`);
+      }
+      if (count > 10) {
+        items.push(`• ... និង ${count - 10} Chunks បន្ថែមទៀត`);
+      }
+      chunkList.innerHTML = items.join("<br>");
+    });
+
+    clearVideoBtn.addEventListener("click", () => {
+      videoInput.value = "";
+      if (currentObjectUrl) {
+        URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = null;
+      }
+      videoPlayer.removeAttribute("src");
+      videoPlayer.load();
+      totalDurationSec = 0;
+      metaName.textContent = "-";
+      metaSize.textContent = "-";
+      metaDuration.textContent = "-";
+      metaChunks.textContent = "0";
+      chunkList.innerHTML = "";
+      progressBar.style.width = "0%";
+      progressText.textContent = "ស្ថានភាព៖ បានសម្អាតវីដេអូ";
+    });
   </script>
 </body>
-</html>
+          </html>
+          
