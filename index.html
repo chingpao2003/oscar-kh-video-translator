@@ -3,20 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OSCAR KH VIDEO TRANSLATOR</title>
+  <title>OSCAR KH VIDEO TRANSLATOR — Dubbing Studio</title>
   <style>
     :root {
-      --bg-black: #05070e;
-      --bg-navy: #0b132b;
-      --bg-card: #111b38;
-      --accent-blue: #3b82f6;
-      --accent-purple: #8b5cf6;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --border-soft: rgba(148, 163, 184, 0.2);
-      --warn-bg: rgba(245, 158, 11, 0.14);
-      --warn-border: rgba(245, 158, 11, 0.4);
-      --warn-text: #fde68a;
+      --bg-app: #141722;
+      --bg-panel: #1b1f2e;
+      --bg-header: #22273a;
+      --bg-row: #1e2334;
+      --bg-row-alt: #23293d;
+      --bg-selected: #4c3585;
+      --border: #323952;
+      --text: #eef2ff;
+      --muted: #9aa4c2;
+      --accent: #7c5dfa;
+      --accent-hover: #6949e8;
+      --track-text: #2ea063;
+      --track-audio: #4456a8;
+      --track-bgm: #b57c24;
+      --track-sub: #3b82f6;
+      --ready: #72e0a8;
     }
 
     * {
@@ -27,905 +32,1038 @@
 
     body {
       font-family: "Noto Sans Khmer", system-ui, -apple-system, sans-serif;
-      background: linear-gradient(160deg, var(--bg-black) 0%, var(--bg-navy) 60%, #14102b 100%);
-      color: var(--text-main);
+      background: var(--bg-app);
+      color: var(--text);
       min-height: 100vh;
-      line-height: 1.6;
-    }
-
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(11, 19, 43, 0.94);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border-soft);
-      padding: 14px 16px;
-    }
-
-    .brand-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .brand-sub {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-
-    .nav-bar {
       display: flex;
-      gap: 8px;
+      flex-direction: column;
+      font-size: 13px;
+    }
+
+    .studio-top {
+      display: grid;
+      grid-template-columns: minmax(320px, 38%) 1fr;
+      gap: 6px;
+      padding: 6px;
+      min-height: 64vh;
+    }
+
+    @media (max-width: 900px) {
+      .studio-top {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .tab-strip {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 4px 6px 0;
       overflow-x: auto;
-      padding: 10px 16px;
-      background: rgba(5, 7, 14, 0.78);
-      border-bottom: 1px solid var(--border-soft);
       scrollbar-width: none;
     }
 
-    .nav-bar::-webkit-scrollbar {
+    .tab-strip::-webkit-scrollbar {
       display: none;
     }
 
-    .nav-btn {
-      flex: 0 0 auto;
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border-soft);
-      background: var(--bg-card);
-      color: var(--text-main);
-      font-size: 0.85rem;
+    .clip-tab {
+      background: #181c29;
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 5px 5px 0 0;
+      padding: 5px 10px;
+      font-size: 12px;
       cursor: pointer;
+      white-space: nowrap;
     }
 
-    .nav-btn.active {
-      background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
-      border-color: transparent;
+    .clip-tab.active {
+      background: var(--bg-panel);
+      color: var(--text);
+      border-color: var(--border);
       font-weight: 600;
     }
 
-    main {
-      padding: 16px;
-      max-width: 720px;
-      margin: 0 auto;
-    }
-
-    .card {
-      background: rgba(17, 27, 56, 0.92);
-      border: 1px solid var(--border-soft);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-
-    .card h2 {
-      font-size: 1.1rem;
-      margin-bottom: 8px;
-      color: #c4b5fd;
-    }
-
-    .card p {
-      color: var(--text-muted);
-      font-size: 0.94rem;
-    }
-
-    .upload-box, .sub-box {
-      margin-top: 12px;
-      padding: 14px;
-      border: 1px dashed rgba(139, 92, 246, 0.6);
-      border-radius: 12px;
-      background: rgba(5, 7, 14, 0.45);
-      scroll-margin-top: 120px;
-    }
-
-    .sub-box {
-      border-style: solid;
-      border-color: var(--border-soft);
+    .mini-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
     }
 
     .btn {
-      display: inline-block;
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: none;
-      background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+      background: #2b324a;
+      color: var(--text);
+      border: 1px solid #3f4868;
+      border-radius: 5px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn:hover {
+      background: #363f5d;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
       color: #fff;
       font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
-      margin-top: 8px;
-      margin-right: 6px;
     }
 
-    .btn-secondary {
-      background: #1e293b;
-      border: 1px solid var(--border-soft);
+    .btn-primary:hover {
+      background: var(--accent-hover);
     }
 
-    .btn-danger {
-      background: #7f1d1d;
-      border: 1px solid rgba(248, 113, 113, 0.4);
+    .btn-sm {
+      padding: 3px 7px;
+      font-size: 11px;
     }
 
-    .meta-grid {
-      margin-top: 12px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      font-size: 0.86rem;
-    }
-
-    .meta-item {
-      background: rgba(5, 7, 14, 0.5);
-      border: 1px solid var(--border-soft);
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
-
-    .meta-label {
-      color: var(--text-muted);
-      font-size: 0.76rem;
-      display: block;
-    }
-
-    video {
-      width: 100%;
-      max-height: 300px;
-      border-radius: 12px;
-      background: #000;
-      margin-top: 12px;
-    }
-
-    .warning-box {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--warn-bg);
-      border: 1px solid var(--warn-border);
-      color: var(--warn-text);
-      font-size: 0.84rem;
-    }
-
-    .progress-wrap {
-      margin-top: 12px;
-      background: rgba(5, 7, 14, 0.7);
-      border-radius: 999px;
-      height: 10px;
-      overflow: hidden;
-      border: 1px solid var(--border-soft);
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
-      transition: width 0.25s ease;
-    }
-
-    .chunk-list {
-      margin-top: 10px;
-      font-size: 0.85rem;
-      color: #cbd5e1;
-    }
-
-    select, textarea, input[type="number"], input[type="color"], input[type="range"] {
-      width: 100%;
-      margin-top: 6px;
-      padding: 10px;
-      border-radius: 10px;
-      background: #0b132b;
-      color: var(--text-main);
-      border: 1px solid var(--border-soft);
-      font-family: inherit;
-      font-size: 0.9rem;
-    }
-
-    input[type="range"] {
-      padding: 4px 0;
-    }
-
-    input[type="color"] {
-      height: 42px;
-      padding: 4px;
-    }
-
-    .line-card {
-      margin-top: 10px;
-      padding: 10px;
-      border-radius: 10px;
-      background: rgba(5, 7, 14, 0.55);
-      border: 1px solid var(--border-soft);
-    }
-
-    .line-orig {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .sub-preview-stage {
-      margin-top: 12px;
-      min-height: 92px;
-      padding: 14px;
-      border-radius: 12px;
-      background: #02040a;
-      border: 1px solid var(--border-soft);
+    .video-stage {
+      position: relative;
+      flex: 1;
+      background: #090b10;
       display: flex;
-      align-items: flex-end;
-      justify-content: center;
-    }
-
-    .sub-preview-stage.pos-top {
-      align-items: flex-start;
-    }
-
-    .sub-preview-stage.pos-middle {
       align-items: center;
+      justify-content: center;
+      min-height: 290px;
+      overflow: hidden;
     }
 
-    .sub-caption-box {
-      padding: 6px 12px;
-      border-radius: 8px;
+    .video-stage video {
+      width: 100%;
+      height: 100%;
+      max-height: 430px;
+      object-fit: contain;
+      background: #090b10;
+    }
+
+    .video-empty-hint {
+      position: absolute;
+      inset: 14px;
+      border: 1px dashed rgba(154, 164, 194, 0.35);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       text-align: center;
-      max-width: 100%;
-      white-space: pre-line;
+      padding: 16px;
+      color: var(--muted);
+      background: rgba(14, 17, 27, 0.78);
+      pointer-events: none;
     }
 
-    .faq-item {
-      margin-top: 8px;
-      padding: 10px;
-      border-radius: 10px;
-      background: rgba(5, 7, 14, 0.55);
-      border: 1px solid var(--border-soft);
-      font-size: 0.85rem;
+    .video-empty-hint.hidden {
+      display: none;
+    }
+
+    .overlay-sub {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      bottom: 12%;
+      text-align: center;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .overlay-orig {
+      font-size: 13px;
+      color: #ffffff;
+      text-shadow: 0 1px 3px #000, 0 0 6px #000;
+      font-weight: 600;
+    }
+
+    .overlay-kh {
+      background: rgba(10, 12, 18, 0.76);
+      color: #f8fafc;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 600;
+      text-shadow: 0 1px 2px #000;
+    }
+
+    .player-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      background: var(--bg-header);
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .scrubber {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .grid-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .grid-toolbar select,
+    .grid-toolbar input[type="text"] {
+      background: #151926;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+
+    .transcript-drawer {
+      display: none;
+      padding: 8px;
+      background: #171b29;
+      border-bottom: 1px solid var(--border);
+      gap: 6px;
+    }
+
+    .transcript-drawer.open {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .transcript-drawer textarea {
+      width: 100%;
+      min-height: 62px;
+      background: #111521;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 12px;
+    }
+
+    .table-wrap {
+      flex: 1;
+      overflow: auto;
+      max-height: 410px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #252b40;
+      color: var(--muted);
+      font-weight: 600;
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      font-size: 11px;
+    }
+
+    tbody tr {
+      background: var(--bg-row);
+      border-bottom: 1px solid rgba(50, 57, 82, 0.55);
+      cursor: pointer;
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--bg-row-alt);
+    }
+
+    tbody tr.selected {
+      background: var(--bg-selected);
+    }
+
+    tbody td {
+      padding: 4px 8px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    tbody td.text-col {
+      white-space: normal;
+      min-width: 240px;
+      width: 100%;
+    }
+
+    .inline-input {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid transparent;
+      border-radius: 4px;
+      padding: 2px 4px;
+      font-family: inherit;
+      font-size: 12px;
+      width: 100%;
+    }
+
+    .inline-input:focus {
+      background: #111522;
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .time-input {
+      width: 68px;
+      font-variant-numeric: tabular-nums;
       color: #cbd5e1;
+    }
+
+    .voice-select {
+      background: #171b2a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 5px;
+      font-size: 11px;
+      font-family: inherit;
+    }
+
+    .status-ready {
+      color: var(--ready);
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .grid-footer {
+      padding: 5px 10px;
+      background: var(--bg-header);
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .timeline-panel {
+      margin: 0 6px 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .timeline-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .timeline-left,
+    .timeline-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .timecode-readout {
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-left: 4px;
+    }
+
+    .timeline-body {
+      position: relative;
+      overflow-x: auto;
+      background: #151926;
+    }
+
+    .ruler-row {
+      display: flex;
+      align-items: stretch;
+      height: 22px;
+      border-bottom: 1px solid var(--border);
+      background: #191e2e;
+      font-size: 10px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .track-label-spacer {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      width: 56px;
+      min-width: 56px;
+      background: #1c2133;
+      border-right: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .ruler-ticks {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      align-items: center;
+      padding: 0 6px;
+    }
+
+    .track-row {
+      display: flex;
+      align-items: center;
+      height: 26px;
+      border-bottom: 1px solid rgba(50, 57, 82, 0.45);
+      position: relative;
+    }
+
+    .track-lane {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      min-width: 680px;
+      cursor: crosshair;
+    }
+
+    .clip-block {
+      position: absolute;
+      top: 4px;
+      height: 18px;
+      border-radius: 3px;
+      opacity: 0.92;
+      cursor: pointer;
+    }
+
+    .clip-block.active {
+      outline: 2px solid #ffffff;
+      opacity: 1;
+      z-index: 2;
+    }
+
+    .playhead-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #f43f5e;
+      z-index: 4;
+      pointer-events: none;
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand-title">OSCAR KH VIDEO TRANSLATOR</div>
-    <div class="brand-sub">Mobile Web Studio • OPPO Reno 6 Z 5G (8GB RAM) • 13 Pages Complete</div>
-  </header>
-
-  <nav class="nav-bar" id="pageNav" aria-label="13 Pages Navigation"></nav>
-
-  <main>
-    <section class="card" id="pageView">
-      <h2 id="pageTitle">1. Home Dashboard</h2>
-      <p id="pageDesc">ផ្ទាំងគ្រប់គ្រងសង្ខេបគម្រោង OSCAR KH VIDEO TRANSLATOR។</p>
-
-      <div class="meta-grid" id="dashboardStats">
-        <div class="meta-item"><span class="meta-label">វីដេអូបច្ចុប្បន្ន</span><span id="dashVideo">មិនទាន់មាន</span></div>
-        <div class="meta-item"><span class="meta-label">ប្រយោគខ្មែរដែលបានរៀបចំ</span><span id="dashLines">0 ប្រយោគ</span></div>
-        <div class="meta-item"><span class="meta-label">ទំហំ Browser Storage</span><span id="dashStorage">0 KB</span></div>
-        <div class="meta-item"><span class="meta-label">ប្រវត្តិការងារ</span><span id="dashHistoryCount">0 កំណត់ត្រា</span></div>
+  <div class="studio-top">
+    <!-- Left Panel: Video Preview & Clip Tabs -->
+    <section class="panel" aria-label="Video Preview">
+      <div class="tab-strip" id="clipTabs">
+        <button class="clip-tab active" data-clip="Video Preview" type="button">Video Preview</button>
+        <button class="clip-tab" data-clip="T134.mp4" type="button">T134.mp4</button>
+        <button class="clip-tab" data-clip="T135.mp4" type="button">T135.mp4</button>
+        <button class="clip-tab" data-clip="T136.mp4" type="button">T136.mp4</button>
       </div>
 
-      <div class="upload-box" id="videoToolSection">
-        <h3 style="font-size: 1rem; color: #c4b5fd; margin-bottom: 6px;">2. Video Upload & 3. Video Preview</h3>
-        <label for="videoInput" style="font-weight: 600; display: block; margin-bottom: 6px;">
-          ជ្រើសរើសវីដេអូពី Gallery ឬ Storage (MP4, MOV, MKV...)
-        </label>
-        <input type="file" id="videoInput" accept="video/*,.mkv,.mp4,.mov" />
-
-        <div>
-          <label for="chunkSeconds" style="display: block; margin-top: 10px; font-size: 0.85rem; color: #cbd5e1;">
-            រយៈពេលបំបែក Chunk (វិនាទី — ណែនាំ 30s ដើម្បីការពារ RAM លើទូរស័ព្ទ)
-          </label>
-          <select id="chunkSeconds">
-            <option value="15">15 វិនាទី (ស្រាលបំផុត)</option>
-            <option value="30" selected>30 វិនាទី (ណែនាំ)</option>
-            <option value="60">60 វិនាទី (សម្រាប់វីដេអូមធ្យម)</option>
-          </select>
-        </div>
-
-        <button class="btn" id="prepareChunksBtn" type="button">រៀបចំ Chunk & ពិនិត្យ</button>
-        <button class="btn btn-secondary" id="clearVideoBtn" type="button">សម្អាតវីដេអូ</button>
-
-        <div class="progress-wrap">
-          <div class="progress-fill" id="progressBar"></div>
-        </div>
-        <p id="progressText" style="margin-top: 6px; font-size: 0.84rem;">ស្ថានភាព៖ មិនទាន់ជ្រើសរើសវីដេអូ</p>
-
-        <div class="meta-grid">
-          <div class="meta-item"><span class="meta-label">ឈ្មោះ File</span><span id="metaName">-</span></div>
-          <div class="meta-item"><span class="meta-label">ទំហំ File</span><span id="metaSize">-</span></div>
-          <div class="meta-item"><span class="meta-label">រយៈពេលសរុប</span><span id="metaDuration">-</span></div>
-          <div class="meta-item"><span class="meta-label">ចំនួន Chunks</span><span id="metaChunks">0</span></div>
-        </div>
-
-        <video id="videoPreviewPlayer" controls playsinline></video>
-        <div class="chunk-list" id="chunkList"></div>
+      <div class="mini-toolbar">
+        <button class="btn btn-sm" id="loadVideoBtn" type="button">📁 ជ្រើសវីដេអូ</button>
+        <input type="file" id="videoFileInput" accept="video/*,.mp4,.mkv,.mov" hidden />
+        <button class="btn btn-sm" id="zoomResetBtn" type="button">🔍</button>
+        <button class="btn btn-sm" id="subBoxToggleBtn" type="button">💬</button>
+        <button class="btn btn-sm" id="exportSrtTopBtn" type="button">⬇ .SRT</button>
+        <button class="btn btn-sm" id="exportJsonTopBtn" type="button">💾 .JSON</button>
       </div>
 
-      <div class="sub-box" id="translationSection">
-        <h3 style="font-size: 1rem; color: #93c5fd; margin-bottom: 8px;">4. Language Selection & 5. Khmer Translation Editor</h3>
-
-        <label for="sourceLang" style="font-size: 0.85rem; color: #cbd5e1;">
-          ជ្រើសរើស ឬរកឃើញភាសាដើម → ភាសាខ្មែរ (Khmer)
-        </label>
-        <select id="sourceLang">
-          <option value="auto" selected>ស្វ័យប្រវត្តិ (Auto Detect)</option>
-          <option value="en">អង់គ្លេស (English)</option>
-          <option value="zh">ចិន (Chinese)</option>
-          <option value="ko">កូរ៉េ (Korean)</option>
-          <option value="ja">ជប៉ុន (Japanese)</option>
-          <option value="th">ថៃ (Thai)</option>
-          <option value="vi">វៀតណាម (Vietnamese)</option>
-          <option value="other">ភាសាផ្សេងទៀត (Other Supported Languages)</option>
-        </select>
-
-        <label for="rawTranscript" style="display: block; margin-top: 10px; font-size: 0.85rem; color: #cbd5e1;">
-          អត្ថបទដើម ឬ Transcript (ស្តាប់ពីវីដេអូ ឬ Paste អត្ថបទដើមដើម្បីបំបែកប្រយោគ និងកែខ្មែរ)
-        </label>
-        <textarea id="rawTranscript" rows="3" placeholder="ឧទាហរណ៍៖ Hello Oscar! Welcome to our studio. Let's start the mission today."></textarea>
-
-        <button class="btn" id="buildLinesBtn" type="button">បំបែកជាប្រយោគ & ត្រៀមអត្ថបទខ្មែរ</button>
-        <button class="btn btn-secondary" id="saveLinesBtn" type="button">រក្សាទុកអត្ថបទខ្មែរ</button>
-        <button class="btn btn-secondary" id="autoVideoListenBtn" type="button">ស្តាប់សំឡេងវីដេអូ & Transcript</button>
-        <button class="btn btn-secondary" id="stopVideoListenBtn" type="button">ផ្អាកវីដេអូ & ឈប់ស្តាប់</button>
-        <p id="transStatus" style="margin-top: 8px; font-size: 0.84rem; color: #cbd5e1;">ស្ថានភាព៖ ត្រៀមរួចរាល់ (មិនទាន់បានកែសម្រួលប្រយោគ)</p>
-
-        <div class="warning-box">
-          ℹ️ ចំណាំអំពីការស្តាប់សំឡេងវីដេអូក្នុង Browser៖ Web App សុទ្ធលើ Browser ទូរស័ព្ទអាចចាក់វីដេអូ និងព្យាយាមចាប់សំឡេងតាម SpeechRecognition ពេលវីដេអូកំពុងលេង ប៉ុន្តែ Mobile Chrome អាចមិនចាប់សំឡេងពី Video Element បានរលូនគ្រប់វីដេអូទេ។ ប្រសិនបើមិនចាប់បាន គួរប្រើឧបករណ៍បំប្លែងសំឡេងទៅអត្ថបទដាច់ដោយឡែក រួច Paste ចូលប្រអប់នេះ។
+      <div class="video-stage" id="videoStage">
+        <video id="videoEl" playsinline></video>
+        <div class="video-empty-hint" id="videoEmptyHint">
+          <div style="font-weight: 600; color: #cbd5e1; margin-bottom: 4px;">ផ្ទាំង Video Preview</div>
+          <div>ចុច «ជ្រើសវីដេអូ» ដើម្បីផ្ទុក File MP4/MOV/MKV ឬប្រើ Timeline ខាងក្រោមដើម្បីតេស្ត Subtitle</div>
         </div>
-
-        <div id="linesContainer"></div>
+        <div class="overlay-sub" id="overlaySub">
+          <div class="overlay-orig" id="overlayOrig">谁也走不是你们</div>
+          <div class="overlay-kh" id="overlayKh">គ្មានអ្នកណាអាចដេញអ្នកទាំងពីរបានទេ។</div>
+        </div>
       </div>
 
-      <div class="sub-box" id="voiceSection">
-        <h3 style="font-size: 1rem; color: #c4b5fd; margin-bottom: 8px;">6. Khmer Voice Studio & 8. Audio Settings</h3>
-
-        <div class="meta-grid">
-          <div>
-            <label for="voiceStyle" style="font-size: 0.82rem; color: #cbd5e1;">ជម្រើសសំឡេង (តាមម៉ូដែលដែលមាន)</label>
-            <select id="voiceStyle">
-              <option value="default" selected>សំឡេងលំនាំដើម (Device Default)</option>
-              <option value="female">សំឡេងស្រី (កែ Pitch/Rate បើគាំទ្រ)</option>
-              <option value="male">សំឡេងប្រុស (កែ Pitch/Rate បើគាំទ្រ)</option>
-            </select>
-          </div>
-          <div>
-            <label for="audioMixMode" style="font-size: 0.82rem; color: #cbd5e1;">របៀបសំឡេងវីដេអូ</label>
-            <select id="audioMixMode">
-              <option value="kh_dub" selected>សំឡេងខ្មែរ (Khmer Dubbed)</option>
-              <option value="orig_only">សំឡេងដើម (Original Audio)</option>
-              <option value="both_duck">សំឡេងដើម + សំឡេងខ្មែរ (បន្ថយសំឡេងដើម)</option>
-            </select>
-          </div>
-          <div>
-            <label for="voiceRate" style="font-size: 0.82rem; color: #cbd5e1;">ល្បឿននិយាយ (<span id="rateVal">1.0</span>x)</label>
-            <input type="range" id="voiceRate" min="0.6" max="1.5" step="0.1" value="1.0" />
-          </div>
-          <div>
-            <label for="voiceVolume" style="font-size: 0.82rem; color: #cbd5e1;">កម្រិតសំឡេង (<span id="volVal">100</span>%)</label>
-            <input type="range" id="voiceVolume" min="0" max="100" step="5" value="100" />
-          </div>
-          <div>
-            <label for="origDuckVol" style="font-size: 0.82rem; color: #cbd5e1;">កម្រិតសំឡេងដើមពេលបញ្ចូលគ្នា (<span id="duckVal">20</span>%)</label>
-            <input type="range" id="origDuckVol" min="0" max="100" step="5" value="20" />
-          </div>
-          <div>
-            <label for="audioSyncSec" style="font-size: 0.82rem; color: #cbd5e1;">ផ្គូផ្គងពេលវេលាសំឡេង (វិនាទី +/-)</label>
-            <input type="number" id="audioSyncSec" value="0" step="0.2" />
-          </div>
-        </div>
-
-        <label for="sampleKhText" style="display: block; margin-top: 10px; font-size: 0.82rem; color: #cbd5e1;">
-          អត្ថបទខ្មែរសម្រាប់សាកល្បងសំឡេង (ឬប្រើប្រយោគទី ១ ដែលបានកែសម្រួល)
-        </label>
-        <input type="text" id="sampleKhText" value="សួស្តី Oscar! ស្វាគមន៍មកកាន់ OSCAR KH VIDEO TRANSLATOR។" style="width: 100%; margin-top: 4px; padding: 10px; border-radius: 10px; background: #0b132b; color: #fff; border: 1px solid var(--border-soft);" />
-
-        <button class="btn" id="previewVoiceBtn" type="button">ស្តាប់សាកល្បងសំឡេង</button>
-        <button class="btn btn-secondary" id="regenVoiceBtn" type="button">បង្កើតសំឡេងឡើងវិញ</button>
-        <button class="btn btn-secondary" id="stopVoiceBtn" type="button">បញ្ឈប់សំឡេង</button>
-        <button class="btn btn-secondary" id="applyAudioMixBtn" type="button">អនុវត្តការកំណត់សំឡេង</button>
-        <p id="voiceStatus" style="margin-top: 8px; font-size: 0.84rem; color: #cbd5e1;">ស្ថានភាពសំឡេង៖ កំពុងពិនិត្យសំឡេងក្នុង Browser...</p>
-      </div>
-
-      <div class="sub-box" id="subtitleSection">
-        <h3 style="font-size: 1rem; color: #c4b5fd; margin-bottom: 8px;">7. Subtitle Editor & Export (.SRT, .VTT, .TXT)</h3>
-
-        <div class="meta-grid">
-          <div>
-            <label for="subMode" style="font-size: 0.82rem; color: #cbd5e1;">របៀប Subtitle</label>
-            <select id="subMode">
-              <option value="kh_only" selected>ខ្មែរតែមួយ (Khmer Only)</option>
-              <option value="bilingual">២ ភាសា (Original + Khmer)</option>
-            </select>
-          </div>
-          <div>
-            <label for="subPosition" style="font-size: 0.82rem; color: #cbd5e1;">ទីតាំង Subtitle</label>
-            <select id="subPosition">
-              <option value="bottom" selected>ខាងក្រោម (Bottom)</option>
-              <option value="middle">កណ្តាល (Middle)</option>
-              <option value="top">ខាងលើ (Top)</option>
-            </select>
-          </div>
-          <div>
-            <label for="subFontSize" style="font-size: 0.82rem; color: #cbd5e1;">ទំហំអក្សរ (px)</label>
-            <input type="number" id="subFontSize" value="18" min="12" max="42" />
-          </div>
-          <div>
-            <label for="subTimingOffset" style="font-size: 0.82rem; color: #cbd5e1;">កែពេលវេលា (វិនាទី +/-)</label>
-            <input type="number" id="subTimingOffset" value="0" step="0.5" />
-          </div>
-          <div>
-            <label for="subTextColor" style="font-size: 0.82rem; color: #cbd5e1;">ពណ៌អក្សរ</label>
-            <input type="color" id="subTextColor" value="#ffffff" />
-          </div>
-          <div>
-            <label for="subBgStyle" style="font-size: 0.82rem; color: #cbd5e1;">ផ្ទៃខាងក្រោយអក្សរ</label>
-            <select id="subBgStyle">
-              <option value="rgba(0, 0, 0, 0.78)" selected>ខ្មៅស្រអាប់ (Dark Box)</option>
-              <option value="rgba(11, 19, 43, 0.85)">ខៀវជ្រៅ (Deep Navy)</option>
-              <option value="transparent">គ្មានផ្ទៃ (Transparent)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="sub-preview-stage" id="subPreviewStage">
-          <div class="sub-caption-box" id="subCaptionBox">សួស្តី Oscar! ស្វាគមន៍មកកាន់ស្ទូឌីយោរបស់យើង។</div>
-        </div>
-
-        <button class="btn" id="exportSrtBtn" type="button">ទាញយក .SRT</button>
-        <button class="btn" id="exportVttBtn" type="button">ទាញយក .VTT</button>
-        <button class="btn btn-secondary" id="exportTxtBtn" type="button">ទាញយក .TXT</button>
-        <p id="subExportStatus" style="margin-top: 8px; font-size: 0.84rem; color: #cbd5e1;">ស្ថានភាព Subtitle៖ ត្រៀម Export</p>
-      </div>
-
-      <div class="sub-box" id="exportDownloadSection">
-        <h3 style="font-size: 1rem; color: #93c5fd; margin-bottom: 8px;">9. Video Export & 10. Download Center</h3>
-
-        <div class="meta-grid">
-          <div>
-            <label for="exportFormat" style="font-size: 0.82rem; color: #cbd5e1;">ទម្រង់ Export</label>
-            <select id="exportFormat">
-              <option value="mp4" selected>MP4 (បើគាំទ្រតាម workflow)</option>
-              <option value="sub_bundle">កញ្ចប់ Subtitle & Project Backup</option>
-            </select>
-          </div>
-          <div>
-            <label for="exportRes" style="font-size: 0.82rem; color: #cbd5e1;">កម្រិតភាពច្បាស់ (Resolution)</label>
-            <select id="exportRes">
-              <option value="360p">360p (សន្សំ RAM & លឿនជាង)</option>
-              <option value="480p" selected>480p (សមស្របលើទូរស័ព្ទ)</option>
-              <option value="720p">720p (ច្បាស់ល្អ តែប្រើ RAM ច្រើនជាង)</option>
-              <option value="original">រក្សាទំហំដើម (Keep Original)</option>
-            </select>
-          </div>
-        </div>
-
-        <label style="display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.86rem; color: #cbd5e1;">
-          <input type="checkbox" id="burnSubCheck" checked />
-          <span>កំណត់ដាក់ Subtitle ចូលក្នុងវីដេអូ (Burn Subtitles — ត្រូវការឧបករណ៍/Server ផ្សំវីដេអូបើ Export MP4 ផ្ទាល់)</span>
-        </label>
-
-        <button class="btn" id="startExportBtn" type="button">ចាប់ផ្តើមរៀបចំ Export</button>
-        <button class="btn btn-secondary" id="cancelExportBtn" type="button">បោះបង់ Export</button>
-        <button class="btn btn-secondary" id="downloadBackupBtn" type="button">ទាញយក Project (.JSON)</button>
-
-        <div class="progress-wrap">
-          <div class="progress-fill" id="exportProgressBar"></div>
-        </div>
-        <p id="exportStatusText" style="margin-top: 6px; font-size: 0.84rem; color: #cbd5e1;">
-          ស្ថានភាព Export៖ មិនទាន់ចាប់ផ្តើម (ទិន្នន័យត្រូវបានរក្សាទុកក្នុង Browser ដើម្បីការពារការបាត់បង់)
-        </p>
-      </div>
-
-      <div class="sub-box" id="historySettingsHelpSection">
-        <h3 style="font-size: 1rem; color: #c4b5fd; margin-bottom: 8px;">11. Processing History • 12. Settings • 13. Help & Tutorial</h3>
-
-        <div style="margin-bottom: 12px;">
-          <strong style="font-size: 0.92rem; color: #93c5fd;">11. ប្រវត្តិការងារ (Processing History)</strong>
-          <div id="historyList" style="margin-top: 6px; font-size: 0.85rem; color: #cbd5e1;">មិនទាន់មានប្រវត្តិការងារនៅឡើយទេ។</div>
-          <button class="btn btn-secondary" id="saveHistorySnapBtn" type="button">កត់ត្រាទុកក្នុង History</button>
-          <button class="btn btn-danger" id="clearHistoryBtn" type="button">លុប History</button>
-        </div>
-
-        <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-soft);">
-          <strong style="font-size: 0.92rem; color: #93c5fd;">12. ការកំណត់ប្រព័ន្ធ (Settings & RAM/Cache Safety)</strong>
-          <label style="display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 0.85rem; color: #cbd5e1;">
-            <input type="checkbox" id="autoSaveCheck" checked />
-            <span>រក្សាទុកអត្ថបទខ្មែរដោយស្វ័យប្រវត្តិ (Auto-Save ក្នុង Browser ដើម្បីការពារពេល Crash)</span>
-          </label>
-          <button class="btn btn-danger" id="clearAllCacheBtn" type="button">សម្អាត Cache & Storage ទាំងអស់</button>
-          <p id="settingsStatus" style="margin-top: 6px; font-size: 0.84rem; color: #cbd5e1;">
-            ឯកជនភាព៖ File វីដេអូ និងអត្ថបទរបស់អ្នកដំណើរការ និងរក្សាទុកក្នុង Browser លើឧបករណ៍ផ្ទាល់ ដោយគ្មានការផ្ទុកឡើង Cloud ដោយសម្ងាត់ទេ។
-          </p>
-        </div>
-
-        <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-soft);">
-          <strong style="font-size: 0.92rem; color: #93c5fd;">13. មគ្គុទ្ទេសក៍ប្រើប្រាស់ និងការព្រមាន (Help & Tutorial)</strong>
-          <div class="faq-item">
-            <strong>ជំហានប្រើប្រាស់ប្រចាំថ្ងៃ៖</strong> (១) ជ្រើសវីដេអូ និងបំបែក Chunk 30s → (២) ស្តាប់វីដេអូ ឬ Paste អត្ថបទដើម បំបែកប្រយោគ និងកែអត្ថបទខ្មែរ → (៣) សាកល្បងសំឡេង ឬកែ Subtitle → (៤) ទាញយក `.SRT`, `.VTT`, `.TXT` ឬ `.JSON`។
-          </div>
-          <div class="faq-item">
-            <strong>ការព្រមាន & ដែនកំណត់៖</strong> វីដេអូធំ/វែងខ្លាំងលើ Mobile Chrome អាចប្រើ RAM ច្រើន និងយឺត។ គួរប្រើ Chunks ខ្លី ទុក Storage ទំនេរ កុំបិទ Tab ពេលកំពុងដំណើរការ និងចងចាំថា Browser ធម្មតាមានដែនកំណត់ក្នុងការស្រង់សំឡេងពីវីដេអូដោយផ្ទាល់។
-          </div>
-        </div>
+      <div class="player-bar">
+        <button class="btn btn-sm" id="playPauseBtn" type="button">▶</button>
+        <span id="playerTimeLabel">13:46.00</span>
+        <input type="range" class="scrubber" id="scrubberEl" min="0" max="100" value="54" step="0.1" />
+        <span id="playerDurLabel">15:18.76</span>
+        <button class="btn btn-sm" id="muteBtn" type="button">🔊</button>
       </div>
     </section>
-  </main>
+
+    <!-- Right Panel: Subtitle Grid & Voice Studio -->
+    <section class="panel" aria-label="Subtitle Data">
+      <div class="grid-toolbar">
+        <span style="font-weight: 700; font-size: 12px; color: #c4b5fd; margin-right: 4px;">Subtitle Data</span>
+        <button class="btn btn-sm" id="addRowBtn" type="button">+ Add Text</button>
+        <button class="btn btn-sm" id="toggleImportBtn" type="button">Paste / Transcript</button>
+        <button class="btn btn-sm" id="deleteRowBtn" type="button">Delete</button>
+        <button class="btn btn-sm" id="findReplaceBtn" type="button">Find & Replace</button>
+        <select id="presetSelect" aria-label="Preset">
+          <option value="Default" selected>Default</option>
+          <option value="Drama KH">Drama KH</option>
+          <option value="Donghua">Donghua</option>
+        </select>
+        <button class="btn btn-sm" id="scanCharsBtn" type="button">Scan Characters</button>
+        <button class="btn btn-sm btn-primary" id="recapBtn" type="button">Recap</button>
+      </div>
+
+      <div class="transcript-drawer" id="transcriptDrawer">
+        <textarea id="rawTranscriptInput" placeholder="Paste Transcript ដើម (ឧទាហរណ៍៖ 你好 Oscar. 歡迎來到工作室。 我們開始吧。)..."></textarea>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <button class="btn btn-sm btn-primary" id="splitTranscriptBtn" type="button">បំបែកជាជួរក្នុងតារាង</button>
+          <button class="btn btn-sm" id="closeDrawerBtn" type="button">បិទ</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 28px;"><input type="checkbox" id="selectAllCheck" /></th>
+              <th>START</th>
+              <th>END</th>
+              <th>KHMER TEXT (EDITABLE)</th>
+              <th>VOICE</th>
+              <th>AUDIO</th>
+              <th>AUDIO STATUS</th>
+            </tr>
+          </thead>
+          <tbody id="subtitleTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="grid-footer">
+        <span>Tip: Click row to select • Edit START/END/KHMER TEXT directly • Click ▶ to preview voice</span>
+        <span id="rowCountInfo">0 rows</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Panel: Timeline Editor -->
+  <section class="timeline-panel" aria-label="Timeline Editor">
+    <div class="timeline-head">
+      <div class="timeline-left">
+        <span style="font-weight: 700; font-size: 12px; color: #c4b5fd;">Timeline Editor</span>
+        <span class="timecode-readout" id="timelineClock">13:46 / 61:33</span>
+        <select id="voiceFilterSelect" class="voice-select" style="padding: 4px 8px;">
+          <option value="All">All Voices</option>
+          <option value="Female">Female</option>
+          <option value="Male">Male</option>
+        </select>
+        <button class="btn btn-sm btn-primary" id="translateBtn" type="button">Translate</button>
+        <button class="btn btn-sm btn-primary" id="genAudioBtn" type="button">Generate Audio</button>
+      </div>
+
+      <div class="timeline-right">
+        <button class="btn btn-sm btn-primary" id="smartFitBtn" type="button">⚡ Smart Fit</button>
+        <input type="range" id="zoomSlider" min="50" max="150" value="100" style="width: 78px; accent-color: var(--accent);" />
+        <button class="btn btn-sm" id="zoomOutBtn" type="button">−</button>
+        <button class="btn btn-sm" id="zoomInBtn" type="button">+</button>
+      </div>
+    </div>
+
+    <div class="timeline-body" id="timelineBody">
+      <div class="ruler-row">
+        <div class="track-label-spacer">TIME</div>
+        <div class="ruler-ticks" id="rulerTicks">
+          <span>09:00</span><span>10:00</span><span>11:00</span><span>12:00</span>
+          <span>13:00</span><span>14:00</span><span>15:00</span><span>16:00</span>
+          <span>17:00</span><span>18:00</span><span>19:00</span><span>20:00</span>
+        </div>
+      </div>
+
+      <div class="track-row" data-track="TEXT">
+        <div class="track-label-spacer">TEXT</div>
+        <div class="track-lane" id="laneText"></div>
+      </div>
+      <div class="track-row" data-track="AUDIO">
+        <div class="track-label-spacer">AUDIO</div>
+        <div class="track-lane" id="laneAudio"></div>
+      </div>
+      <div class="track-row" data-track="BGM">
+        <div class="track-label-spacer">BGM</div>
+        <div class="track-lane" id="laneBgm"></div>
+      </div>
+      <div class="track-row" data-track="SUB">
+        <div class="track-label-spacer">SUB</div>
+        <div class="track-lane" id="laneSub"></div>
+      </div>
+
+      <div class="playhead-line" id="playheadLine" style="left: 240px;"></div>
+    </div>
+  </section>
 
   <script>
-    const pages = [
-      { id: 1, name: "1. Home Dashboard", target: "dashboardStats", desc: "ផ្ទាំងគ្រប់គ្រងសង្ខេបគម្រោង ស្ថានភាពធនធាន និងចាប់ផ្តើមដំណើរការបកប្រែវីដេអូ។" },
-      { id: 2, name: "2. Video Upload", target: "videoToolSection", desc: "ជ្រើសរើសវីដេអូ (MP4, MOV, MKV) ពី Gallery ឬ Storage ទូរស័ព្ទ និងពិនិត្យទំហំ/រយៈពេល។" },
-      { id: 3, name: "3. Video Preview", target: "videoToolSection", desc: "មើលវីដេអូដើម ពិនិត្យព័ត៌មាន File និងគ្រប់គ្រងការបំបែកជាផ្នែក (Chunks)។" },
-      { id: 4, name: "4. Language Selection", target: "translationSection", desc: "ជ្រើសរើស ឬរកឃើញភាសាដើមដោយស្វ័យប្រវត្តិ (អង់គ្លេស ចិន កូរ៉េ ជប៉ុន ថៃ វៀតណាម...) ដើម្បីបកមកខ្មែរ។" },
-      { id: 5, name: "5. Khmer Translation Editor", target: "translationSection", desc: "ពិនិត្យ និងកែសម្រួលអត្ថបទបកប្រែភាសាខ្មែរតាមប្រយោគមុនពេលបង្កើតសំឡេង។" },
-      { id: 6, name: "6. Khmer Voice Studio", target: "voiceSection", desc: "បង្កើតសំឡេងនិយាយខ្មែរ កែល្បឿន កែសំឡេង ស្ដាប់សាកល្បង និងបង្កើតផ្នែកដែលបរាជ័យឡើងវិញ។" },
-      { id: 7, name: "7. Subtitle Editor", target: "subtitleSection", desc: "កែសម្រួល Subtitle ខ្មែរ ឬ ២ ភាសា កែទំហំ ពណ៌ ផ្ទៃ ទីតាំង ពេលវេលា និងនាំចេញ SRT / VTT / TXT។" },
-      { id: 8, name: "8. Audio Settings", target: "voiceSection", desc: "ជ្រើសរើសសំឡេងដើម សំឡេងខ្មែរ ឬបញ្ចូលគ្នា ព្រមទាំងកែកម្រិតសំឡេង និងការផ្គូផ្គងពេលវេលា។" },
-      { id: 9, name: "9. Video Export", target: "exportDownloadSection", desc: "រៀបចំការនាំចេញវីដេអូ (MP4, 360p/480p/720p ឬដើម) ដាក់ Subtitle និងតាមដានដំណើរការ។" },
-      { id: 10, name: "10. Download Center", target: "exportDownloadSection", desc: "ទាញយកវីដេអូ សំឡេង និង File Subtitle (SRT, VTT, TXT) មករក្សាទុកក្នុង Storage ទូរស័ព្ទ។" },
-      { id: 11, name: "11. Processing History", target: "historySettingsHelpSection", desc: "មើលប្រវត្តិវីដេអូដែលធ្លាប់ធ្វើ និងការពារការបាត់បង់ទិន្នន័យពេលមានបញ្ហា។" },
-      { id: 12, name: "12. Settings", target: "historySettingsHelpSection", desc: "កំណត់ការគ្រប់គ្រង Storage / Chunk សុវត្ថិភាពឯកជនភាព និងជម្រើសដំណើរការ។" },
-      { id: 13, name: "13. Help and Tutorial", target: "historySettingsHelpSection", desc: "មគ្គុទ្ទេសក៍ប្រើប្រាស់ ការព្រមានពីដែនកំណត់ និងការដោះស្រាយបញ្ហាទូទៅលើទូរស័ព្ទ។" }
+    const STORAGE_KEY = "oscar_kh_studio_rows_v1";
+
+    const defaultRows = [
+      { start: "13:08.00", end: "13:10.07", orig: "谁也走不了", kh: "គ្មានអ្នកណាអាចចេញទៅបានទេ។", voice: "Female", status: "Ready", checked: true },
+      { start: "13:10.60", end: "13:13.10", orig: "在这 在这 乖乖待着", kh: "នៅទីនេះ នៅទីនេះ ស្ងៀមស្ងាត់នៅទីនេះ។", voice: "Female", status: "Ready", checked: true },
+      { start: "13:13.10", end: "13:14.50", orig: "谁也别想离开", kh: "គ្មានអ្នកណាអាចចាកចេញបានទេ។", voice: "Female", status: "Ready", checked: true },
+      { start: "13:14.50", end: "13:16.20", orig: "这里的事还没解决", kh: "រឿងនៅទីនេះមិនទាន់ដោះស្រាយចប់ទេ។", voice: "Female", status: "Ready", checked: true },
+      { start: "13:16.20", end: "13:17.53", orig: "团团 乖", kh: "ទួន ទួន ក្មេងល្អ។", voice: "Female", status: "Ready", checked: true },
+      { start: "13:17.53", end: "13:18.50", orig: "别害怕", kh: "កុំខ្លាចអី មានម៉ាក់នៅក្បែរ។", voice: "Female", status: "Ready", checked: true },
+      { start: "13:18.00", end: "13:20.07", orig: "你到底想干什么", kh: "តើអ្នកពិតជាចង់ធ្វើអ្វីឱ្យប្រាកដ?", voice: "Female", status: "Ready", checked: true },
+      { start: "13:20.07", end: "13:21.27", orig: "别太过分", kh: "កុំធ្វើហួសហេតុពេក។", voice: "Female", status: "Ready", checked: true },
+      { start: "13:21.27", end: "13:21.87", orig: "我偏要", kh: "ខ្ញុំនៅតែចង់ធ្វើ។", voice: "Female", status: "Ready", checked: true },
+      { start: "13:21.87", end: "13:23.73", orig: "在这 在这 乖乖待着", kh: "នៅទីនេះ នៅទីនេះ ស្ងៀមស្ងាត់នៅទីនេះ។", voice: "Female", status: "Ready", checked: true },
+      { start: "13:23.73", end: "13:24.53", orig: "别想走", kh: "កុំសង្ឃឹមថានឹងចាកចេញ។", voice: "Female", status: "Ready", checked: true },
+      { start: "13:24.53", end: "13:26.17", orig: "你以为你是谁", kh: "អ្នកស្មានថាខ្លួនឯងជានរណា?", voice: "Female", status: "Ready", checked: true },
+      { start: "13:26.17", end: "13:28.50", orig: "今天一定要算清楚", kh: "ថ្ងៃនេះត្រូវតែគិតគូរឱ្យច្បាស់លាស់។", voice: "Female", status: "Ready", checked: true },
+      { start: "13:45.57", end: "13:47.13", orig: "谁也走不是你们", kh: "គ្មានអ្នកណាអាចដេញអ្នកទាំងពីរបានទេ។", voice: "Female", status: "Ready", checked: true }
     ];
 
-    const navEl = document.getElementById("pageNav");
-    const titleEl = document.getElementById("pageTitle");
-    const descEl = document.getElementById("pageDesc");
-    const dashVideoEl = document.getElementById("dashVideo");
-    const dashLinesEl = document.getElementById("dashLines");
-    const dashStorageEl = document.getElementById("dashStorage");
-    const dashHistoryCountEl = document.getElementById("dashHistoryCount");
+    let rows = [];
+    let selectedIndex = defaultRows.length - 1;
+    let videoObjectUrl = null;
+    let zoomScale = 1.0;
 
-    const videoInput = document.getElementById("videoInput");
-    const videoPlayer = document.getElementById("videoPreviewPlayer");
-    const metaName = document.getElementById("metaName");
-    const metaSize = document.getElementById("metaSize");
-    const metaDuration = document.getElementById("metaDuration");
-    const metaChunks = document.getElementById("metaChunks");
-    const chunkSecondsEl = document.getElementById("chunkSeconds");
-    const prepareChunksBtn = document.getElementById("prepareChunksBtn");
-    const clearVideoBtn = document.getElementById("clearVideoBtn");
-    const progressBar = document.getElementById("progressBar");
-    const progressText = document.getElementById("progressText");
-    const chunkList = document.getElementById("chunkList");
+    const tbodyEl = document.getElementById("subtitleTbody");
+    const rowCountInfo = document.getElementById("rowCountInfo");
+    const overlayOrigEl = document.getElementById("overlayOrig");
+    const overlayKhEl = document.getElementById("overlayKh");
+    const overlaySubEl = document.getElementById("overlaySub");
+    const videoEl = document.getElementById("videoEl");
+    const videoEmptyHint = document.getElementById("videoEmptyHint");
+    const videoFileInput = document.getElementById("videoFileInput");
+    const loadVideoBtn = document.getElementById("loadVideoBtn");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const scrubberEl = document.getElementById("scrubberEl");
+    const muteBtn = document.getElementById("muteBtn");
+    const laneText = document.getElementById("laneText");
+    const laneAudio = document.getElementById("laneAudio");
+    const laneBgm = document.getElementById("laneBgm");
+    const laneSub = document.getElementById("laneSub");
+    const playheadLine = document.getElementById("playheadLine");
+    const timelineClock = document.getElementById("timelineClock");
 
-    const sourceLangEl = document.getElementById("sourceLang");
-    const rawTranscriptEl = document.getElementById("rawTranscript");
-    const buildLinesBtn = document.getElementById("buildLinesBtn");
-    const saveLinesBtn = document.getElementById("saveLinesBtn");
-    const transStatusEl = document.getElementById("transStatus");
-    const linesContainerEl = document.getElementById("linesContainer");
-
-    const voiceStyleEl = document.getElementById("voiceStyle");
-    const audioMixModeEl = document.getElementById("audioMixMode");
-    const voiceRateEl = document.getElementById("voiceRate");
-    const voiceVolumeEl = document.getElementById("voiceVolume");
-    const origDuckVolEl = document.getElementById("origDuckVol");
-    const audioSyncSecEl = document.getElementById("audioSyncSec");
-    const sampleKhTextEl = document.getElementById("sampleKhText");
-    const rateValEl = document.getElementById("rateVal");
-    const volValEl = document.getElementById("volVal");
-    const duckValEl = document.getElementById("duckVal");
-    const previewVoiceBtn = document.getElementById("previewVoiceBtn");
-    const regenVoiceBtn = document.getElementById("regenVoiceBtn");
-    const stopVoiceBtn = document.getElementById("stopVoiceBtn");
-    const applyAudioMixBtn = document.getElementById("applyAudioMixBtn");
-    const voiceStatusEl = document.getElementById("voiceStatus");
-
-    const subModeEl = document.getElementById("subMode");
-    const subPositionEl = document.getElementById("subPosition");
-    const subFontSizeEl = document.getElementById("subFontSize");
-    const subTimingOffsetEl = document.getElementById("subTimingOffset");
-    const subTextColorEl = document.getElementById("subTextColor");
-    const subBgStyleEl = document.getElementById("subBgStyle");
-    const subPreviewStageEl = document.getElementById("subPreviewStage");
-    const subCaptionBoxEl = document.getElementById("subCaptionBox");
-    const exportSrtBtn = document.getElementById("exportSrtBtn");
-    const exportVttBtn = document.getElementById("exportVttBtn");
-    const exportTxtBtn = document.getElementById("exportTxtBtn");
-    const subExportStatusEl = document.getElementById("subExportStatus");
-
-    const exportFormatEl = document.getElementById("exportFormat");
-    const exportResEl = document.getElementById("exportRes");
-    const burnSubCheckEl = document.getElementById("burnSubCheck");
-    const startExportBtn = document.getElementById("startExportBtn");
-    const cancelExportBtn = document.getElementById("cancelExportBtn");
-    const downloadBackupBtn = document.getElementById("downloadBackupBtn");
-    const exportProgressBar = document.getElementById("exportProgressBar");
-    const exportStatusText = document.getElementById("exportStatusText");
-
-    const historyListEl = document.getElementById("historyList");
-    const saveHistorySnapBtn = document.getElementById("saveHistorySnapBtn");
-    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
-    const autoSaveCheckEl = document.getElementById("autoSaveCheck");
-    const clearAllCacheBtn = document.getElementById("clearAllCacheBtn");
-    const settingsStatusEl = document.getElementById("settingsStatus");
-
-    let currentObjectUrl = null;
-    let totalDurationSec = 0;
-    let sentenceItems = [];
-    let exportTimer = null;
-
-    pages.forEach((p, idx) => {
-      const btn = document.createElement("button");
-      btn.className = "nav-btn" + (idx === 0 ? " active" : "");
-      btn.textContent = p.name;
-      btn.type = "button";
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        titleEl.textContent = p.name;
-        descEl.textContent = p.desc;
-        const targetEl = document.getElementById(p.target);
-        if (targetEl && p.id !== 1) {
-          targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    function loadRows() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
         }
+      } catch (e) {}
+      return defaultRows.map((r) => ({ ...r }));
+    }
+
+    function saveRows() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(rows));
+      } catch (e) {}
+    }
+
+    function syncOverlay() {
+      const item = rows[selectedIndex] || rows[0];
+      if (!item) {
+        overlayOrigEl.textContent = "";
+        overlayKhEl.textContent = "";
+        return;
+      }
+      overlayOrigEl.textContent = item.orig || "";
+      overlayKhEl.textContent = item.kh || "";
+    }
+
+    function renderTable() {
+      tbodyEl.innerHTML = "";
+      rows.forEach((row, idx) => {
+        const tr = document.createElement("tr");
+        if (idx === selectedIndex) tr.classList.add("selected");
+
+        tr.addEventListener("click", (e) => {
+          if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "BUTTON") return;
+          selectedIndex = idx;
+          renderTable();
+          renderTimeline();
+          syncOverlay();
+        });
+
+        tr.innerHTML = `
+          <td><input type="checkbox" class="row-check" ${row.checked ? "checked" : ""} /></td>
+          <td><input type="text" class="inline-input time-input start-inp" value="${escapeAttr(row.start)}" /></td>
+          <td><input type="text" class="inline-input time-input end-inp" value="${escapeAttr(row.end)}" /></td>
+          <td class="text-col"><input type="text" class="inline-input kh-inp" value="${escapeAttr(row.kh)}" placeholder="វាយអត្ថបទខ្មែរ..." /></td>
+          <td>
+            <select class="voice-select voice-sel">
+              <option value="Female" ${row.voice === "Female" ? "selected" : ""}>Female</option>
+              <option value="Male" ${row.voice === "Male" ? "selected" : ""}>Male</option>
+            </select>
+          </td>
+          <td><button class="btn btn-sm play-line-btn" type="button" title="ស្តាប់សំឡេង">▶</button></td>
+          <td><span class="status-ready">${escapeHtml(row.status || "Ready")}</span></td>
+        `;
+
+        tr.querySelector(".row-check").addEventListener("change", (e) => {
+          row.checked = e.target.checked;
+          saveRows();
+        });
+
+        tr.querySelector(".start-inp").addEventListener("input", (e) => {
+          row.start = e.target.value;
+          saveRows();
+          renderTimeline();
+        });
+
+        tr.querySelector(".end-inp").addEventListener("input", (e) => {
+          row.end = e.target.value;
+          saveRows();
+          renderTimeline();
+        });
+
+        tr.querySelector(".kh-inp").addEventListener("input", (e) => {
+          row.kh = e.target.value;
+          saveRows();
+          if (idx === selectedIndex) syncOverlay();
+        });
+
+        tr.querySelector(".voice-sel").addEventListener("change", (e) => {
+          row.voice = e.target.value;
+          saveRows();
+        });
+
+        tr.querySelector(".play-line-btn").addEventListener("click", () => {
+          selectedIndex = idx;
+          speakRow(row);
+          renderTable();
+          renderTimeline();
+          syncOverlay();
+        });
+
+        tbodyEl.appendChild(tr);
       });
-      navEl.appendChild(btn);
-    });
 
-    function getHistoryArray() {
-      try {
-        const arr = JSON.parse(localStorage.getItem("oscar_kh_history") || "[]");
-        return Array.isArray(arr) ? arr : [];
-      } catch (e) {
-        return [];
-      }
+      rowCountInfo.textContent = `${rows.length} rows • Selected #${rows.length ? selectedIndex + 1 : 0}`;
+      saveRows();
     }
 
-    function updateDashboardAndHistory() {
-      dashVideoEl.textContent = metaName.textContent !== "-" ? metaName.textContent : "មិនទាន់មាន";
-      dashLinesEl.textContent = `${sentenceItems.length} ប្រយោគ`;
-
-      let bytes = 0;
-      try {
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i) || "";
-          const v = localStorage.getItem(k) || "";
-          bytes += (k.length + v.length) * 2;
-        }
-      } catch (e) {}
-      dashStorageEl.textContent = (bytes / 1024).toFixed(1) + " KB";
-
-      const hist = getHistoryArray();
-      dashHistoryCountEl.textContent = `${hist.length} កំណត់ត្រា`;
-      if (hist.length === 0) {
-        historyListEl.textContent = "មិនទាន់មានប្រវត្តិការងារនៅឡើយទេ។";
-      } else {
-        historyListEl.innerHTML = hist
-          .map((h, idx) => `• #${idx + 1}: ${h.videoName || "គ្មានវីដេអូ"} (${h.lineCount || 0} ប្រយោគ) — ${h.time}`)
-          .join("<br>");
+    function parseTimeToSec(str) {
+      if (!str) return 0;
+      const parts = str.trim().split(":");
+      if (parts.length === 2) {
+        const m = parseFloat(parts[0]) || 0;
+        const s = parseFloat(parts[1]) || 0;
+        return m * 60 + s;
       }
+      return parseFloat(str) || 0;
     }
 
-    function addHistoryRecord() {
-      const hist = getHistoryArray();
-      hist.unshift({
-        videoName: metaName.textContent !== "-" ? metaName.textContent : "អត្ថបទ/Subtitle ផ្ទាល់",
-        lineCount: sentenceItems.length,
-        lang: sourceLangEl.value,
-        time: new Date().toLocaleString()
+    function formatSecToMmSsCs(sec) {
+      const safe = Math.max(0, sec);
+      const m = String(Math.floor(safe / 60)).padStart(2, "0");
+      const s = (safe % 60).toFixed(2).padStart(5, "0");
+      return `${m}:${s}`;
+    }
+
+    function renderTimeline() {
+      [laneText, laneAudio, laneSub].forEach((el) => {
+        el.innerHTML = "";
       });
-      try {
-        localStorage.setItem("oscar_kh_history", JSON.stringify(hist.slice(0, 15)));
-      } catch (e) {}
-      updateDashboardAndHistory();
-    }
+      laneBgm.innerHTML = "";
 
-    saveHistorySnapBtn.addEventListener("click", () => {
-      persistSafeState();
-      addHistoryRecord();
-    });
+      const baseStartSec = 540; // 09:00
+      const spanSec = 660; // 09:00 -> 20:00
+      const laneWidth = 680 * zoomScale;
 
-    clearHistoryBtn.addEventListener("click", () => {
-      try {
-        localStorage.removeItem("oscar_kh_history");
-      } catch (e) {}
-      updateDashboardAndHistory();
-    });
+      [laneText, laneAudio, laneBgm, laneSub].forEach((el) => {
+        el.style.minWidth = laneWidth + "px";
+      });
 
-    clearAllCacheBtn.addEventListener("click", () => {
-      try {
-        localStorage.removeItem("oscar_kh_translations");
-        localStorage.removeItem("oscar_kh_history");
-        localStorage.removeItem("oscar_kh_last_video");
-      } catch (e) {}
-      sentenceItems = [];
-      linesContainerEl.innerHTML = "";
-      updateSubtitlePreview();
-      updateDashboardAndHistory();
-      settingsStatusEl.textContent = "ស្ថានភាព Settings៖ បានសម្អាត Cache និងទិន្នន័យដែលរក្សាទុកក្នុង Browser រួចរាល់។";
-    });
+      // BGM continuous bar
+      const bgmEl = document.createElement("div");
+      bgmEl.className = "clip-block";
+      bgmEl.style.left = "0px";
+      bgmEl.style.width = laneWidth + "px";
+      bgmEl.style.background = "var(--track-bgm)";
+      laneBgm.appendChild(bgmEl);
 
-    function persistSafeState() {
-      if (!autoSaveCheckEl.checked) return;
-      try {
-        localStorage.setItem("oscar_kh_translations", JSON.stringify({
-          lang: sourceLangEl.value,
-          items: sentenceItems,
-          savedAt: new Date().toISOString()
-        }));
-      } catch (e) {}
-      updateDashboardAndHistory();
-    }
+      rows.forEach((row, idx) => {
+        const sSec = parseTimeToSec(row.start);
+        const eSec = Math.max(sSec + 0.8, parseTimeToSec(row.end));
+        const leftPx = Math.max(0, ((sSec - baseStartSec) / spanSec) * laneWidth);
+        const widthPx = Math.max(10, ((eSec - sSec) / spanSec) * laneWidth);
 
-    startExportBtn.addEventListener("click", () => {
-      persistSafeState();
-      addHistoryRecord();
-      if (exportTimer) clearInterval(exportTimer);
-      let pct = 15;
-      exportProgressBar.style.width = pct + "%";
-      exportStatusText.textContent = `ស្ថានភាព Export៖ កំពុងរៀបចំ (${exportFormatEl.value.toUpperCase()}, ${exportResEl.value})...`;
+        const mkBlock = (color, trackName) => {
+          const b = document.createElement("div");
+          b.className = "clip-block" + (idx === selectedIndex ? " active" : "");
+          b.style.left = leftPx + "px";
+          b.style.width = widthPx + "px";
+          b.style.background = color;
+          b.title = `#${idx + 1} (${trackName}): ${row.kh || row.orig}`;
+          b.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            selectedIndex = idx;
+            playheadLine.style.left = (56 + leftPx) + "px";
+            renderTable();
+            renderTimeline();
+            syncOverlay();
+          });
+          return b;
+        };
 
-      exportTimer = setInterval(() => {
-        pct += 25;
-        if (pct >= 100) {
-          pct = 100;
-          clearInterval(exportTimer);
-          exportTimer = null;
-          exportProgressBar.style.width = "100%";
-          exportStatusText.textContent =
-            `ស្ថានភាព Export៖ បានរៀបចំកញ្ចប់ ${exportResEl.value} និងកត់ត្រាក្នុង History រួចរាល់។ សូមទាញយក .SRT / .VTT / .TXT ឬ .JSON។`;
-        } else {
-          exportProgressBar.style.width = pct + "%";
-        }
-      }, 250);
-    });
+        laneText.appendChild(mkBlock("var(--track-text)", "TEXT"));
+        laneAudio.appendChild(mkBlock("var(--track-audio)", "AUDIO"));
+        laneSub.appendChild(mkBlock("var(--track-sub)", "SUB"));
+      });
 
-    cancelExportBtn.addEventListener("click", () => {
-      if (exportTimer) {
-        clearInterval(exportTimer);
-        exportTimer = null;
-      }
-      exportProgressBar.style.width = "0%";
-      exportStatusText.textContent = "ស្ថានភាព Export៖ បានបោះបង់ការរៀបចំ Export (ទិន្នន័យនៅតែត្រូវបានរក្សាទុក)។";
-    });
-
-    downloadBackupBtn.addEventListener("click", () => {
-      const payload = {
-        app: "OSCAR KH VIDEO TRANSLATOR",
-        version: "complete-13-pages-video-listen",
-        sourceLang: sourceLangEl.value,
-        exportSettings: {
-          format: exportFormatEl.value,
-          resolution: exportResEl.value,
-          burnSubtitles: !!burnSubCheckEl.checked
-        },
-        translations: sentenceItems,
-        exportedAt: new Date().toISOString()
-      };
-      downloadTextFile("oscar_kh_project_backup.json", JSON.stringify(payload, null, 2));
-      exportStatusText.textContent = "ស្ថានភាព Export៖ បានទាញយក oscar_kh_project_backup.json រួចរាល់។";
-    });
-
-    function syncAudioSliders() {
-      rateValEl.textContent = Number(voiceRateEl.value || 1).toFixed(1);
-      volValEl.textContent = String(voiceVolumeEl.value || 100);
-      duckValEl.textContent = String(origDuckVolEl.value || 20);
-    }
-
-    [voiceRateEl, voiceVolumeEl, origDuckVolEl].forEach((el) => {
-      el.addEventListener("input", syncAudioSliders);
-    });
-
-    function detectKhmerVoice() {
-      if (!("speechSynthesis" in window)) return { supported: false, kmVoice: null };
-      const voices = window.speechSynthesis.getVoices() || [];
-      const kmVoice = voices.find((v) => /km/i.test(v.lang || "") || /khmer/i.test(v.name || "")) || null;
-      return { supported: true, kmVoice };
-    }
-
-    function refreshVoiceStatus(customMsg) {
-      if (customMsg) {
-        voiceStatusEl.textContent = customMsg;
-        return;
-      }
-      const info = detectKhmerVoice();
-      if (!info.supported) {
-        voiceStatusEl.textContent = "ស្ថានភាពសំឡេង៖ Browser នេះមិនគាំទ្រ Speech Synthesis ទេ។";
-      } else if (info.kmVoice) {
-        voiceStatusEl.textContent = `ស្ថានភាពសំឡេង៖ រកឃើញសំឡេងខ្មែរ (${info.kmVoice.name}) ត្រៀមសាកល្បង។`;
-      } else {
-        voiceStatusEl.textContent = "ស្ថានភាពសំឡេង៖ មិនទាន់ផ្ទៀងផ្ទាត់ឃើញ Voice ខ្មែរ (`km-KH`) ក្នុង Browser នេះទេ (អាចប្រើសំឡេងលំនាំដើមដើម្បីតេស្តល្បឿន/កម្រិត)។";
+      const activeRow = rows[selectedIndex];
+      if (activeRow) {
+        const sSec = parseTimeToSec(activeRow.start);
+        const leftPx = Math.max(0, Math.min(laneWidth - 4, ((sSec - baseStartSec) / spanSec) * laneWidth));
+        playheadLine.style.left = (56 + leftPx) + "px";
       }
     }
 
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.onvoiceschanged = () => refreshVoiceStatus();
-    }
-
-    function speakKhmerSample(isRegen) {
-      const firstEdited = sentenceItems.find((s) => (s.kh || "").trim().length > 0);
-      const textToSpeak = (sampleKhTextEl.value || "").trim() || (firstEdited ? firstEdited.kh.trim() : "");
-      if (!textToSpeak) {
-        voiceStatusEl.textContent = "ស្ថានភាពសំឡេង៖ សូមបញ្ចូល ឬកែអត្ថបទខ្មែរជាមុនសិន។";
-        return;
-      }
-      if (!("speechSynthesis" in window)) {
-        voiceStatusEl.textContent = "ស្ថានភាពសំឡេង៖ Browser មិនគាំទ្រការអានសំឡេងទេ។";
-        return;
-      }
+    function speakRow(row) {
+      const txt = (row.kh || row.orig || "").trim();
+      if (!txt || !("speechSynthesis" in window)) return;
       try {
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(textToSpeak);
-        const info = detectKhmerVoice();
-        if (info.kmVoice) {
-          utter.voice = info.kmVoice;
-          utter.lang = info.kmVoice.lang || "km-KH";
-        } else {
-          utter.lang = "km-KH";
+        const u = new SpeechSynthesisUtterance(txt);
+        u.lang = row.kh ? "km-KH" : "zh-CN";
+        u.pitch = row.voice === "Male" ? 0.85 : 1.15;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function escapeAttr(s) {
+      return escapeHtml(s).replace(/`/g, "&#96;");
+    }
+
+    // Toolbar actions
+    document.getElementById("addRowBtn").addEventListener("click", () => {
+      const last = rows[rows.length - 1];
+      const startSec = last ? parseTimeToSec(last.end) + 0.3 : 825;
+      rows.push({
+        start: formatSecToMmSsCs(startSec),
+        end: formatSecToMmSsCs(startSec + 2.0),
+        orig: "新字幕段落",
+        kh: "បញ្ចូលអត្ថបទខ្មែរថ្មី...",
+        voice: "Female",
+        status: "Ready",
+        checked: true
+      });
+      selectedIndex = rows.length - 1;
+      renderTable();
+      renderTimeline();
+      syncOverlay();
+    });
+
+    document.getElementById("deleteRowBtn").addEventListener("click", () => {
+      if (!rows.length) return;
+      rows.splice(selectedIndex, 1);
+      selectedIndex = Math.max(0, Math.min(selectedIndex, rows.length - 1));
+      renderTable();
+      renderTimeline();
+      syncOverlay();
+    });
+
+    document.getElementById("findReplaceBtn").addEventListener("click", () => {
+      const findStr = prompt("ស្វែងរកពាក្យ (Find):");
+      if (!findStr) return;
+      const repStr = prompt("ជំនួសដោយ (Replace):", findStr);
+      if (repStr === null) return;
+      rows.forEach((r) => {
+        r.kh = (r.kh || "").split(findStr).join(repStr);
+      });
+      renderTable();
+      syncOverlay();
+    });
+
+    document.getElementById("scanCharsBtn").addEventListener("click", () => {
+      alert(`បានស្កេនជួរសរុប ${rows.length} ជួរ។ អ្នកអាចប្តូរ Voice ជា Female ឬ Male តាមជួរនីមួយៗបាន។`);
+    });
+
+    document.getElementById("recapBtn").addEventListener("click", () => {
+      const summary = rows.slice(0, 5).map((r, i) => `${i + 1}. ${r.kh || r.orig}`).join("\n");
+      alert("Recap អត្ថបទខ្មែរ:\n" + (summary || "មិនទាន់មានទិន្នន័យ"));
+    });
+
+    document.getElementById("smartFitBtn").addEventListener("click", () => {
+      let cursor = parseTimeToSec(rows[0]?.start || "13:08.00");
+      rows.forEach((r) => {
+        const lenSec = Math.max(1.4, Math.min(4.0, (r.kh || r.orig || "").length * 0.12));
+        r.start = formatSecToMmSsCs(cursor);
+        r.end = formatSecToMmSsCs(cursor + lenSec);
+        cursor += lenSec + 0.25;
+      });
+      renderTable();
+      renderTimeline();
+    });
+
+    document.getElementById("translateBtn").addEventListener("click", () => {
+      const target = rows[selectedIndex];
+      if (!target) return;
+      if (!target.kh || target.kh === "បញ្ចូលអត្ថបទខ្មែរថ្មី...") {
+        target.kh = `[បកប្រែពីដើម] ${target.orig}`;
+        renderTable();
+        syncOverlay();
+      }
+    });
+
+    document.getElementById("genAudioBtn").addEventListener("click", () => {
+      const target = rows[selectedIndex] || rows[0];
+      if (!target) return;
+      target.status = "Ready";
+      renderTable();
+      speakRow(target);
+    });
+
+    // Transcript drawer
+    const drawer = document.getElementById("transcriptDrawer");
+    document.getElementById("toggleImportBtn").addEventListener("click", () => {
+      drawer.classList.toggle("open");
+    });
+    document.getElementById("closeDrawerBtn").addEventListener("click", () => {
+      drawer.classList.remove("open");
+    });
+    document.getElementById("splitTranscriptBtn").addEventListener("click", () => {
+      const raw = (document.getElementById("rawTranscriptInput").value || "").trim();
+      if (!raw) return;
+      const parts = raw.split(/(?<=[.!?។！？\n])\s+/).map((s) => s.trim()).filter(Boolean);
+      let t = parseTimeToSec(rows[rows.length - 1]?.end || "13:47.13") + 0.3;
+      parts.forEach((p) => {
+        rows.push({
+          start: formatSecToMmSsCs(t),
+          end: formatSecToMmSsCs(t + 2.2),
+          orig: p,
+          kh: "",
+          voice: "Female",
+          status: "Ready",
+          checked: true
+        });
+        t += 2.5;
+      });
+      selectedIndex = rows.length - 1;
+      renderTable();
+      renderTimeline();
+      syncOverlay();
+      drawer.classList.remove("open");
+    });
+
+    // Video upload & tabs
+    loadVideoBtn.addEventListener("click", () => videoFileInput.click());
+    videoFileInput.addEventListener("change", () => {
+      const f = videoFileInput.files && videoFileInput.files[0];
+      if (!f) return;
+      if (videoObjectUrl) URL.revokeObjectURL(videoObjectUrl);
+      videoObjectUrl = URL.createObjectURL(f);
+      videoEl.src = videoObjectUrl;
+      videoEmptyHint.classList.add("hidden");
+      videoEl.play().catch(() => {});
+      playPauseBtn.textContent = "⏸";
+    });
+
+    document.querySelectorAll(".clip-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".clip-tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        if (tab.dataset.clip !== "Video Preview" && !videoEl.src) {
+          videoEmptyHint.querySelector("div").textContent = `Clip: ${tab.dataset.clip}`;
         }
-        utter.rate = parseFloat(voiceRateEl.value) || 1.0;
-        utter.volume = Math.min(1, Math.max(0, (parseInt(voiceVolumeEl.value, 10) || 100) / 100));
-        if (voiceStyleEl.value === "female") utter.pitch = 1.15;
-        else if (voiceStyleEl.value === "male") utter.pitch = 0.85;
-        else utter.pitch = 1.0;
-
-        utter.onstart = () => {
-          voiceStatusEl.textContent = isRegen
-            ? "ស្ថានភាពសំឡេង៖ កំពុងបង្កើតសំឡេងឡើងវិញ និងចាក់សាកល្បង..."
-            : "ស្ថានភាពសំឡេង៖ កំពុងចាក់សំឡេងសាកល្បង...";
-        };
-        utter.onend = () => {
-          refreshVoiceStatus("ស្ថានភាពសំឡេង៖ បានបញ្ចប់ការស្តាប់សាកល្បង។");
-        };
-        utter.onerror = () => {
-          refreshVoiceStatus("ស្ថានភាពសំឡេង៖ មានបញ្ហាពេលចាក់សំឡេងលើឧបករណ៍នេះ។");
-        };
-        window.speechSynthesis.speak(utter);
-      } catch (e) {
-        refreshVoiceStatus("ស្ថានភាពសំឡេង៖ មិនអាចចាប់ផ្តើមសំឡេងបានទេ។");
-      }
-    }
-
-    previewVoiceBtn.addEventListener("click", () => speakKhmerSample(false));
-    regenVoiceBtn.addEventListener("click", () => speakKhmerSample(true));
-    stopVoiceBtn.addEventListener("click", () => {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
-      refreshVoiceStatus("ស្ថានភាពសំឡេង៖ បានបញ្ឈប់សំឡេង។");
+      });
     });
 
-    applyAudioMixBtn.addEventListener("click", () => {
-      const mode = audioMixModeEl.value;
-      const duckPct = parseInt(origDuckVolEl.value, 10) || 20;
-      const syncSec = parseFloat(audioSyncSecEl.value) || 0;
-
-      if (mode === "orig_only") {
-        videoPlayer.muted = false;
-        videoPlayer.volume = 1.0;
-      } else if (mode === "both_duck") {
-        videoPlayer.muted = false;
-        videoPlayer.volume = Math.min(1, Math.max(0, duckPct / 100));
+    playPauseBtn.addEventListener("click", () => {
+      if (videoEl.src) {
+        if (videoEl.paused) {
+          videoEl.play().catch(() => {});
+          playPauseBtn.textContent = "⏸";
+        } else {
+          videoEl.pause();
+          playPauseBtn.textContent = "▶";
+        }
       } else {
-        videoPlayer.muted = true;
+        const item = rows[selectedIndex];
+        if (item) speakRow(item);
       }
-
-      if (videoPlayer.src && isFinite(videoPlayer.duration) && videoPlayer.duration > 0) {
-        const nextTime = Math.min(videoPlayer.duration, Math.max(0, videoPlayer.currentTime + syncSec));
-        videoPlayer.currentTime = nextTime;
-      }
-
-      voiceStatusEl.textContent = `ស្ថានភាពសំឡេង៖ បានអនុវត្តរបៀប "${mode}" (Duck ${duckPct}%, Sync ${syncSec}s)។`;
     });
 
-    function formatSize(bytes) {
-      if (!bytes && bytes !== 0) return "-";
-      const mb = bytes / (1024 * 1024);
-      return mb >= 1024 ? (mb / 1024).toFixed(2) + " GB" : mb.toFixed(2) + " MB";
-    }
+    muteBtn.addEventListener("click", () => {
+      videoEl.muted = !videoEl.muted;
+      muteBtn.textContent = videoEl.muted ? "🔇" : "🔊";
+    });
 
-    function formatTime(sec) {
-      if (!isFinite(sec) || sec <= 0) return "-";
+    scrubberEl.addEventListener("input", () => {
+      const pct = parseFloat(scrubberEl.value) || 0;
+      const laneWidth = 680 * zoomScale;
+      playheadLine.style.left = (56 + (pct / 100) * laneWidth) + "px";
+      const sec = 780 + (pct / 100) * 180;
       const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return `${m}n ${s}s`;
-    }
+      const s = (sec % 60).toFixed(2).padStart(5, "0");
+      document.getElementById("playerTimeLabel").textContent = `${m}:${s}`;
+      timelineClock.textContent = `${m}:${Math.floor(sec % 60).toString().padStart(2, "0")} / 61:33`;
+    });
 
-    function toSrtTime(totalSec) {
-      const safe = Math.max(0, totalSec);
+    document.getElementById("subBoxToggleBtn").addEventListener("click", () => {
+      overlaySubEl.style.display = overlaySubEl.style.display === "none" ? "flex" : "none";
+    });
+
+    document.getElementById("zoomInBtn").addEventListener("click", () => {
+      zoomScale = Math.min(1.8, +(zoomScale + 0.15).toFixed(2));
+      renderTimeline();
+    });
+    document.getElementById("zoomOutBtn").addEventListener("click", () => {
+      zoomScale = Math.max(0.7, +(zoomScale - 0.15).toFixed(2));
+      renderTimeline();
+    });
+    document.getElementById("zoomResetBtn").addEventListener("click", () => {
+      zoomScale = 1.0;
+      renderTimeline();
+    });
+
+    function toSrtStamp(sec) {
+      const safe = Math.max(0, sec);
       const h = String(Math.floor(safe / 3600)).padStart(2, "0");
       const m = String(Math.floor((safe % 3600) / 60)).padStart(2, "0");
       const s = String(Math.floor(safe % 60)).padStart(2, "0");
@@ -933,319 +1071,40 @@
       return `${h}:${m}:${s},${ms}`;
     }
 
-    function toVttTime(totalSec) {
-      return toSrtTime(totalSec).replace(",", ".");
-    }
-
-    function getActiveEntries() {
-      const offset = parseFloat(subTimingOffsetEl.value) || 0;
-      const sourceList = sentenceItems.length > 0
-        ? sentenceItems
-        : [{ orig: "Hello Oscar!", kh: "សួស្តី Oscar! ស្វាគមន៍មកកាន់ស្ទូឌីយោរបស់យើង។" }];
-
-      return sourceList.map((item, idx) => {
-        const start = Math.max(0, idx * 4 + offset);
-        const end = Math.max(start + 1, (idx + 1) * 4 + offset);
-        const khText = (item.kh || "").trim() || item.orig || "";
-        const text = subModeEl.value === "bilingual" && item.orig
-          ? `${item.orig}\n${khText}`
-          : khText;
-        return { index: idx + 1, start, end, text };
-      });
-    }
-
-    function updateSubtitlePreview() {
-      subPreviewStageEl.className = "sub-preview-stage pos-" + subPositionEl.value;
-      const size = Math.min(42, Math.max(12, parseInt(subFontSizeEl.value, 10) || 18));
-      subCaptionBoxEl.style.fontSize = size + "px";
-      subCaptionBoxEl.style.color = subTextColorEl.value;
-      subCaptionBoxEl.style.background = subBgStyleEl.value;
-
-      const entries = getActiveEntries();
-      subCaptionBoxEl.textContent = entries[0] ? entries[0].text : "";
-    }
-
-    [subModeEl, subPositionEl, subFontSizeEl, subTimingOffsetEl, subTextColorEl, subBgStyleEl].forEach((el) => {
-      el.addEventListener("input", updateSubtitlePreview);
-      el.addEventListener("change", updateSubtitlePreview);
-    });
-
-    function downloadTextFile(filename, content) {
-      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    document.getElementById("exportSrtTopBtn").addEventListener("click", () => {
+      const srt = rows.map((r, i) => {
+        const s = parseTimeToSec(r.start);
+        const e = Math.max(s + 1, parseTimeToSec(r.end));
+        return `${i + 1}\n${toSrtStamp(s)} --> ${toSrtStamp(e)}\n${r.kh || r.orig || ""}`;
+      }).join("\n\n");
+      const blob = new Blob([srt], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
+      a.download = "oscar_kh_dub_studio.srt";
       a.click();
-      document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      subExportStatusEl.textContent = `ស្ថានភាព Subtitle៖ បានទាញយក ${filename} រួចរាល់។`;
-    }
-
-    exportSrtBtn.addEventListener("click", () => {
-      const srt = getActiveEntries()
-        .map((e) => `${e.index}\n${toSrtTime(e.start)} --> ${toSrtTime(e.end)}\n${e.text}`)
-        .join("\n\n");
-      downloadTextFile("oscar_kh_subtitle.srt", srt);
     });
 
-    exportVttBtn.addEventListener("click", () => {
-      const vttBody = getActiveEntries()
-        .map((e) => `${toVttTime(e.start)} --> ${toVttTime(e.end)}\n${e.text}`)
-        .join("\n\n");
-      downloadTextFile("oscar_kh_subtitle.vtt", "WEBVTT\n\n" + vttBody);
+    document.getElementById("exportJsonTopBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(rows, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "oscar_kh_dub_studio.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
 
-    exportTxtBtn.addEventListener("click", () => {
-      const txt = getActiveEntries().map((e) => e.text).join("\n");
-      downloadTextFile("oscar_kh_subtitle.txt", txt);
+    document.getElementById("selectAllCheck").addEventListener("change", (e) => {
+      rows.forEach((r) => { r.checked = e.target.checked; });
+      renderTable();
     });
 
-    videoInput.addEventListener("change", () => {
-      const file = videoInput.files && videoInput.files[0];
-      if (!file) return;
-
-      if (currentObjectUrl) {
-        URL.revokeObjectURL(currentObjectUrl);
-      }
-      currentObjectUrl = URL.createObjectURL(file);
-      videoPlayer.src = currentObjectUrl;
-
-      metaName.textContent = file.name;
-      metaSize.textContent = formatSize(file.size);
-      metaDuration.textContent = "កំពុងអាន...";
-      metaChunks.textContent = "0";
-      chunkList.innerHTML = "";
-      progressBar.style.width = "25%";
-      progressText.textContent = "ស្ថានភាព៖ បានផ្ទុកវីដេអូសម្រាប់ Preview";
-      updateDashboardAndHistory();
-
-      try {
-        localStorage.setItem("oscar_kh_last_video", JSON.stringify({
-          name: file.name,
-          size: file.size,
-          updatedAt: new Date().toISOString()
-        }));
-      } catch (e) {}
-
-      videoPlayer.onloadedmetadata = () => {
-        totalDurationSec = videoPlayer.duration || 0;
-        metaDuration.textContent = formatTime(totalDurationSec);
-        progressBar.style.width = "50%";
-        progressText.textContent = "ស្ថានភាព៖ ត្រៀមរួចរាល់សម្រាប់បំបែក Chunk";
-      };
-    });
-
-    prepareChunksBtn.addEventListener("click", () => {
-      if (!totalDurationSec || totalDurationSec <= 0) {
-        progressText.textContent = "ស្ថានភាព៖ សូមជ្រើសរើសវីដេអូជាមុនសិន";
-        return;
-      }
-      const step = parseInt(chunkSecondsEl.value, 10) || 30;
-      const count = Math.ceil(totalDurationSec / step);
-      metaChunks.textContent = String(count);
-      progressBar.style.width = "100%";
-      progressText.textContent = `ស្ថានភាព៖ បានរៀបចំ ${count} Chunks (${step}s ក្នុងមួយ Chunk)`;
-
-      const items = [];
-      for (let i = 0; i < Math.min(count, 10); i++) {
-        const start = i * step;
-        const end = Math.min((i + 1) * step, totalDurationSec);
-        items.push(`• Chunk ${i + 1}: ${Math.floor(start)}s – ${Math.floor(end)}s`);
-      }
-      if (count > 10) {
-        items.push(`• ... និង ${count - 10} Chunks បន្ថែមទៀត`);
-      }
-      chunkList.innerHTML = items.join("<br>");
-    });
-
-    clearVideoBtn.addEventListener("click", () => {
-      videoInput.value = "";
-      if (currentObjectUrl) {
-        URL.revokeObjectURL(currentObjectUrl);
-        currentObjectUrl = null;
-      }
-      videoPlayer.removeAttribute("src");
-      videoPlayer.load();
-      totalDurationSec = 0;
-      metaName.textContent = "-";
-      metaSize.textContent = "-";
-      metaDuration.textContent = "-";
-      metaChunks.textContent = "0";
-      chunkList.innerHTML = "";
-      progressBar.style.width = "0%";
-      progressText.textContent = "ស្ថានភាព៖ បានសម្អាតវីដេអូ";
-      updateDashboardAndHistory();
-    });
-
-    function renderLines() {
-      linesContainerEl.innerHTML = "";
-      sentenceItems.forEach((item, idx) => {
-        const div = document.createElement("div");
-        div.className = "line-card";
-        div.innerHTML = `
-          <div class="line-orig">ប្រយោគទី ${idx + 1} (${sourceLangEl.value}): ${item.orig}</div>
-          <label style="font-size: 0.82rem; color: #c4b5fd;">អត្ថបទបកប្រែភាសាខ្មែរ (កែសម្រួលបាន):</label>
-          <textarea rows="2" data-idx="${idx}" class="kh-edit-box">${item.kh}</textarea>
-        `;
-        linesContainerEl.appendChild(div);
-      });
-
-      document.querySelectorAll(".kh-edit-box").forEach((box) => {
-        box.addEventListener("input", (e) => {
-          const i = parseInt(e.target.getAttribute("data-idx"), 10);
-          if (sentenceItems[i]) {
-            sentenceItems[i].kh = e.target.value;
-            if (i === 0 && !sampleKhTextEl.dataset.userEdited) {
-              sampleKhTextEl.value = e.target.value;
-            }
-            persistSafeState();
-            updateSubtitlePreview();
-          }
-        });
-      });
-      updateSubtitlePreview();
-      updateDashboardAndHistory();
-    }
-
-    sampleKhTextEl.addEventListener("input", () => {
-      sampleKhTextEl.dataset.userEdited = "1";
-    });
-
-    buildLinesBtn.addEventListener("click", () => {
-      const text = (rawTranscriptEl.value || "").trim();
-      if (!text) {
-        transStatusEl.textContent = "ស្ថានភាព៖ សូមបញ្ចូល ឬ Paste អត្ថបទដើមជាមុនសិន";
-        return;
-      }
-      const parts = text
-        .split(/(?<=[.!?។！？\n])\s+/)
-        .map((s) => s.trim())
-        .filter(Boolean);
-
-      sentenceItems = parts.map((orig) => ({
-        orig,
-        kh: ""
-      }));
-      persistSafeState();
-      renderLines();
-      transStatusEl.textContent = `ស្ថានភាព៖ បានបំបែក ${sentenceItems.length} ប្រយោគ (ភាសាដើម៖ ${sourceLangEl.value})។ សូមវាយ/កែអត្ថបទខ្មែរខាងក្រោម។`;
-    });
-
-    saveLinesBtn.addEventListener("click", () => {
-      try {
-        localStorage.setItem("oscar_kh_translations", JSON.stringify({
-          lang: sourceLangEl.value,
-          items: sentenceItems,
-          savedAt: new Date().toISOString()
-        }));
-        updateDashboardAndHistory();
-        transStatusEl.textContent = `ស្ថានភាព៖ បានរក្សាទុក ${sentenceItems.length} ប្រយោគក្នុង Browser រួចរាល់។`;
-      } catch (e) {
-        transStatusEl.textContent = "ស្ថានភាព៖ មិនអាចរក្សាទុកក្នុង Browser បានទេ (ពិនិត្យ Storage)។";
-      }
-    });
-
-    const autoVideoListenBtn = document.getElementById("autoVideoListenBtn");
-    const stopVideoListenBtn = document.getElementById("stopVideoListenBtn");
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let videoRecInstance = null;
-
-    function mapLangToSpeechLocale(code) {
-      const map = {
-        en: "en-US",
-        zh: "zh-CN",
-        ko: "ko-KR",
-        ja: "ja-JP",
-        th: "th-TH",
-        vi: "vi-VN"
-      };
-      return map[code] || "km-KH";
-    }
-
-    function stopVideoAndListener(msg) {
-      if (videoRecInstance) {
-        try { videoRecInstance.stop(); } catch (e) {}
-        videoRecInstance = null;
-      }
-      if (videoPlayer && !videoPlayer.paused) {
-        try { videoPlayer.pause(); } catch (e) {}
-      }
-      if (msg) transStatusEl.textContent = msg;
-    }
-
-    if (autoVideoListenBtn && stopVideoListenBtn) {
-      autoVideoListenBtn.addEventListener("click", async () => {
-        if (!videoPlayer.src) {
-          transStatusEl.textContent = "ស្ថានភាព៖ សូមជ្រើសរើស File វីដេអូជាមុនសិន ដើម្បីចាក់ និងស្តាប់សំឡេងវីដេអូ។";
-          return;
-        }
-        try {
-          videoPlayer.muted = false;
-          await videoPlayer.play();
-        } catch (e) {
-          transStatusEl.textContent = "ស្ថានភាព៖ មិនអាចចាក់វីដេអូដោយស្វ័យប្រវត្តិបានទេ សូមចុច Play លើវីដេអូ។";
-        }
-
-        if (!SpeechRec) {
-          transStatusEl.textContent = "ស្ថានភាព៖ វីដេអូកំពុងចាក់ ប៉ុន្តែ Browser នេះមិនគាំទ្រ SpeechRecognition សម្រាប់ស្រង់សំឡេងដោយស្វ័យប្រវត្តិទេ។";
-          return;
-        }
-
-        try {
-          const locale = mapLangToSpeechLocale(sourceLangEl.value);
-          videoRecInstance = new SpeechRec();
-          videoRecInstance.lang = locale;
-          videoRecInstance.interimResults = true;
-          videoRecInstance.continuous = true;
-
-          videoRecInstance.onresult = (ev) => {
-            let finalTxt = "";
-            for (let i = ev.resultIndex; i < ev.results.length; i++) {
-              if (ev.results[i].isFinal) {
-                finalTxt += ev.results[i][0].transcript + " ";
-              }
-            }
-            if (finalTxt.trim()) {
-              rawTranscriptEl.value = (rawTranscriptEl.value + " " + finalTxt).trim();
-            }
-          };
-
-          videoRecInstance.onerror = () => {
-            transStatusEl.textContent = `ស្ថានភាព៖ វីដេអូកំពុងចាក់ ប៉ុន្តែ Browser មិនអាចចាប់សំឡេងវីដេអូដោយផ្ទាល់បាន (គួរ Paste Transcript ដើមដោយផ្ទាល់ដើម្បីបំបែកប្រយោគ)។`;
-          };
-
-          videoRecInstance.start();
-          transStatusEl.textContent = `ស្ថានភាព៖ កំពុងចាក់វីដេអូ និងព្យាយាមស្តាប់សំឡេងវីដេអូ (${locale})...`;
-        } catch (e) {
-          transStatusEl.textContent = "ស្ថានភាព៖ វីដេអូកំពុងចាក់ ប៉ុន្តែមិនអាចចាប់ផ្តើម SpeechRecognition លើវីដេអូនេះបានទេ។";
-        }
-      });
-
-      stopVideoListenBtn.addEventListener("click", () => {
-        stopVideoAndListener("ស្ថានភាព៖ បានផ្អាកវីដេអូ និងបញ្ឈប់ការស្តាប់។");
-      });
-
-      videoPlayer.addEventListener("ended", () => {
-        stopVideoAndListener("ស្ថានភាព៖ វីដេអូចាក់ចប់ហើយ។ អ្នកអាចពិនិត្យ Transcript ហើយចុច «បំបែកជាប្រយោគ» បាន។");
-      });
-    }
-
-    try {
-      const saved = JSON.parse(localStorage.getItem("oscar_kh_translations") || "null");
-      if (saved && Array.isArray(saved.items) && saved.items.length > 0) {
-        sourceLangEl.value = saved.lang || "auto";
-        sentenceItems = saved.items;
-        renderLines();
-        transStatusEl.textContent = `ស្ថានភាព៖ បានផ្ទុក ${sentenceItems.length} ប្រយោគដែលបានរក្សាទុកពីមុន។`;
-      }
-    } catch (e) {}
-
-    syncAudioSliders();
-    refreshVoiceStatus();
-    updateSubtitlePreview();
-    updateDashboardAndHistory();
+    rows = loadRows();
+    renderTable();
+    renderTimeline();
+    syncOverlay();
   </script>
 </body>
 </html>
